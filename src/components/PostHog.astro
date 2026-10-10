@@ -77,15 +77,20 @@
   const start = () => {
     if (bezi) return;
     bezi = true;
+    // Knihovna už v téhle stránce běžela (souhlas, odvolání, nový souhlas).
+    const znovu = ph !== null;
     void nacti().then((p) => {
       if (!p) return;
       // Odvoláno během stahování knihovny.
       if (!bezi) { p.opt_out_capturing(); return; }
       // Dřívější odvolání v tomto prohlížeči nesmí přebít nový souhlas z lišty.
-      // init() pak zobrazení stránky nezapsal, proto ho zapsat ručně.
+      // opt_in_capturing() sám zapíše první $pageview stránky (u skryté záložky
+      // počká, až se zobrazí); ruční $pageview by ho zdvojil (posthog-js 1.435.8,
+      // ověřeno 10. 10. 2026). Jen při novém souhlasu v téže stránce je první
+      // zobrazení už zapsané, a nová relace po opt_in ho potřebuje.
       if (p.has_opted_out_capturing()) {
         p.opt_in_capturing({ captureEventName: false });
-        p.capture('$pageview');
+        if (znovu) p.capture('$pageview');
       }
     });
   };
