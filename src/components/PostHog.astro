@@ -4,7 +4,7 @@
 //
 // SOUHLAS: stejná kategorie jako GA4 (CookieBanner.astro). Do souhlasu se knihovna
 // nestahuje (dynamický import), neodchází žádný požadavek a nic se neukládá.
-// Lišta volá window.__zlPostHog.start() po „Souhlasím" a stop() při odmítnutí;
+// Lišta volá window.__zlPostHog.start() po „Povolit“ a stop() s bezSouhlasu() při „Nechat nezbytné“;
 // stop() musí proběhnout PŘED mazáním ph_* (jinak PostHog při odchodu ze stránky
 // pošle $pageleave a smazaný záznam zapíše znovu, ověřeno u Ma Maison 30. 9. 2026).
 //
@@ -14,21 +14,63 @@
 // PROXY: k3z.zlatnik-martin.cz je spravovaná proxy PostHogu (CNAME v DNS u Hostingeru),
 // adblokery ji neznají. CSP ji má v script-src a connect-src (astro.config.mjs),
 // nahrávky potřebují worker-src blob:.
+//
+// BEZ SOUHLASU (13. 10. 2026, „Nechat nezbytné“ nebo dokud se návštěvník nerozhodl): jen anonymní
+// počty zobrazení a kliknutí přes sendBeacon, bez knihovny. Stejný identifikátor pro všechny, nic se
+// do zařízení neukládá, nečtou se vlastnosti zařízení, bez polohy ($geoip_disable), IP projekt zahazuje
+// (anonymize_ips). Pět podmínek ÚOOÚ pro měření návštěvnosti bez souhlasu; popis v ochraně osobních
+// údajů, bod 2.5 (#anonymni). Recept z ordinacebezrucovka.cz (anonCapture).
 ---
 
 <script>
   import type { PostHog } from 'posthog-js';
-  import { maSouhlas } from '../lib/souhlas';
+  import { maSouhlas, SOUHLAS_KLIC } from '../lib/souhlas';
 
   // Veřejný token projektu zlatnik-martin.cz (organizace Zlatnická dílna Praha).
   // Slouží jen k zápisu událostí, obdoba ID GA4.
   const TOKEN = 'phc_kHmc8qJdhExptyS99QtbNShKkhzcLnSrbLDX5tFsbQYr';
   const PROXY = 'https://k3z.zlatnik-martin.cz';
   const INTERNI_KLIC = 'zl-interni';
+  // Anonymní počty jen z ostré domény (ne staging, ne localhost).
+  const HOST = 'www.zlatnik-martin.cz';
+  const ZIVY = location.hostname === HOST;
 
   let ph: PostHog | null = null;
   let nacitani: Promise<PostHog | null> | null = null;
   let bezi = false;
+  // Zobrazení téhle stránky už zapsal PostHog (souhlas) nebo anonymní počet: podruhé se nepočítá.
+  let zobrazeniZapsane = false;
+
+  const anonymne = (nazev: string, vlastnosti: Record<string, unknown> = {}) => {
+    // Se souhlasem měří PostHog (i když se knihovna ještě nenačetla), anonymní počet by se zdvojil.
+    if (!ZIVY || bezi || maSouhlas()) return;
+    let odkud = '$direct';
+    try { if (document.referrer) odkud = new URL(document.referrer).hostname; } catch { /* neplatný referrer */ }
+    const telo = JSON.stringify({
+      api_key: TOKEN,
+      event: nazev,
+      distinct_id: 'anonymni',
+      properties: {
+        ...vlastnosti,   // jen slugy (kanál, formulář, výzva), nikdy text od návštěvníka
+        $current_url: `https://${HOST}${location.pathname}`,
+        $pathname: location.pathname,
+        $host: HOST,
+        $referring_domain: odkud,
+        $process_person_profile: false,
+        $geoip_disable: true,
+        $lib: 'zlatnik-anonymni',
+        mereni: 'bez-souhlasu',
+      },
+    });
+    // text/plain: bez preflightu; PostHog bere api_key z těla (ověřeno na Bezručovce, odpověď 200).
+    try { navigator.sendBeacon(`${PROXY}/i/v0/e/`, new Blob([telo], { type: 'text/plain' })); } catch { /* měření nesmí nic rozbít */ }
+  };
+
+  const anonymniZobrazeni = () => {
+    if (zobrazeniZapsane || bezi) return;
+    zobrazeniZapsane = true;
+    anonymne('$pageview');
+  };
 
   // Interní provoz: návštěva s ?interni=1 si příznak zapamatuje (?interni=0 ho zruší)
   // a události nesou interni=true, takže je filtr v PostHogu vyřadí z přehledů.
@@ -77,6 +119,8 @@
   const start = () => {
     if (bezi) return;
     bezi = true;
+    // $pageview stránky zapíše PostHog sám (opt_in_capturing nebo init); anonymní počet už ne.
+    zobrazeniZapsane = true;
     // Knihovna už v téhle stránce běžela (souhlas, odvolání, nový souhlas).
     const znovu = ph !== null;
     void nacti().then((p) => {
@@ -105,11 +149,28 @@
     stop,
     // Vlastní události (generate_lead, contact_click, cta_click; jednotné pro Signal Loop).
     // Beacon: klik na telefon nebo WhatsApp hned opouští stránku a běžný požadavek by se ztratil.
+    // Bez souhlasu odejde jen anonymní počet téže události.
     udalost: (nazev, vlastnosti) => {
-      if (!bezi || !ph) return;
+      if (!bezi) { anonymne(nazev, vlastnosti); return; }
+      if (!ph) return;
       try { ph.capture(nazev, vlastnosti, { transport: 'sendBeacon' }); } catch { /* měření nesmí nic rozbít */ }
     },
+    bezSouhlasu: anonymniZobrazeni,
   };
+
+  // Zobrazení stránky bez souhlasu: po dřívějším „Nechat nezbytné“ hned, nerozhodnutý návštěvník až
+  // při odchodu nebo skrytí karty (kdyby mezitím souhlasil, počítá už PostHog). Volba souhlasu je
+  // nezbytný záznam (bod 3.1); bez úložiště = nerozhodnutý.
+  let volba: string | null = null;
+  try { volba = localStorage.getItem(SOUHLAS_KLIC); } catch { /* zablokované úložiště */ }
+  if (volba === 'denied') {
+    anonymniZobrazeni();
+  } else if (volba !== 'granted') {
+    window.addEventListener('pagehide', anonymniZobrazeni);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') anonymniZobrazeni();
+    });
+  }
 
   // Vracející se návštěvník se souhlasem: knihovnu stáhnout až v klidu, nesmí brzdit LCP.
   if (maSouhlas()) {

@@ -117,6 +117,14 @@ import Layout from '../layouts/Layout.astro';
         <strong>Předání mimo EU:</strong> PostHog může údaje výjimečně zpracovat v USA (podpora, subdodavatelé). Předání je kryto Standardními smluvními doložkami EU a rámcem EU-U.S. Data Privacy Framework.
       </p>
 
+      <h3 id="anonymni">2.5 Anonymní počty návštěvnosti bez souhlasu</h3>
+      <p>
+        Bez souhlasu, tedy když necháte jen nezbytné nebo se zatím nerozhodnete, posílám do PostHogu jen anonymní záznam o zobrazení stránky a o kliknutí na telefon, WhatsApp, e-mail, mapu nebo hlavní tlačítka webu a o odeslání formuláře. Záznam obsahuje adresu stránky bez parametrů a doménu webu, ze kterého jste přišli. Obsah formuláře v něm není.
+      </p>
+      <p>
+        Nepoužívám přitom cookies ani úložiště prohlížeče, nečtu vlastnosti vašeho zařízení, nevytvářím žádný identifikátor ani otisk prohlížeče a jednotlivé záznamy mezi sebou nepropojuji. IP adresu PostHog neukládá a polohu z ní neurčuje. Vznikají z toho jen souhrnné počty návštěvnosti tohoto webu. Nepropojuji je s jinými údaji a nikomu dalšímu je nepředávám. Toto anonymní měření slouží jen ke statistice návštěvnosti, a proto k němu souhlas nežádám.
+      </p>
+
       <h2>3. Cookies</h2>
       <p>
         Cookies jsou drobné textové soubory, které web ukládá do vašeho prohlížeče. Používám pouze dva typy:
@@ -129,7 +137,7 @@ import Layout from '../layouts/Layout.astro';
 
       <h3>3.2 Analytické cookies (Google Analytics a PostHog)</h3>
       <p>
-        Pouze se souhlasem. Nastavují se až po kliknutí na „Souhlasím" v cookie liště. Pokud souhlas neudělíte, žádné analytické cookies se nenastavují (Consent Mode v2 blokuje jejich aktivaci) a PostHog se vůbec nenačte. PostHog cookies nepoužívá, své záznamy `ph_*` ukládá do úložiště prohlížeče (localStorage).
+        Pouze se souhlasem. Nastavují se až po kliknutí na „Povolit" v cookie liště. Pokud souhlas neudělíte, žádné analytické cookies se nenastavují (Consent Mode v2 blokuje jejich aktivaci) a knihovna PostHogu se vůbec nenačte; odchází jen anonymní počet podle bodu 2.5. PostHog cookies nepoužívá, své záznamy `ph_*` ukládá do úložiště prohlížeče (localStorage).
       </p>
       <p class="body-md text-text-secondary">
         Nepoužívám reklamní cookies, retargeting, ani jiné marketingové sledování.
@@ -142,7 +150,7 @@ import Layout from '../layouts/Layout.astro';
       <ul>
         <li><strong>Hostinger International Ltd</strong> (Kypr): hosting webu a e-mailu</li>
         <li><strong>Google Ireland Limited / Google LLC</strong>: pouze pokud udělíte souhlas s analytickými cookies</li>
-        <li><strong>PostHog Inc.</strong> (USA, data v EU): pouze pokud udělíte souhlas s analytickými cookies</li>
+        <li><strong>PostHog Inc.</strong> (USA, data v EU): plné měření jen se souhlasem s analytickými cookies, bez souhlasu jen anonymní počty podle bodu 2.5</li>
         <li><strong>Účetní</strong>: pro zpracování účetnictví</li>
       </ul>
       <p>
@@ -158,7 +166,7 @@ import Layout from '../layouts/Layout.astro';
         <li><strong>Právo na omezení zpracování</strong> (čl. 18): můžete požádat, abych vaše údaje pouze uchovával, ale dále s nimi nepracoval.</li>
         <li><strong>Právo na přenositelnost</strong> (čl. 20): máte právo získat své údaje ve strukturovaném strojově čitelném formátu.</li>
         <li><strong>Právo vznést námitku</strong> (čl. 21): proti zpracování na základě oprávněného zájmu.</li>
-        <li><strong>Právo odvolat souhlas</strong> (čl. 7 odst. 3): souhlas s analytickými cookies můžete kdykoli odvolat tlačítkem „Nastavení cookies" v patičce webu a volbou „Odmítnout". Záznamy Google Analytics a PostHogu se tím z vašeho prohlížeče smažou. Odvolání souhlasu nemá vliv na zpracování, ke kterému došlo před odvoláním.</li>
+        <li><strong>Právo odvolat souhlas</strong> (čl. 7 odst. 3): souhlas s analytickými cookies můžete kdykoli odvolat tlačítkem „Nastavení cookies" v patičce webu a volbou „Nechat nezbytné". Záznamy Google Analytics a PostHogu se tím z vašeho prohlížeče smažou. Odvolání souhlasu nemá vliv na zpracování, ke kterému došlo před odvoláním.</li>
         <li><strong>Právo podat stížnost</strong> u dozorového úřadu: <a href="https://www.uoou.cz" target="_blank" rel="noopener noreferrer">Úřad pro ochranu osobních údajů</a>, Pplk. Sochora 27, 170 00 Praha 7.</li>
       </ul>
       <p>
@@ -186,7 +194,7 @@ import Layout from '../layouts/Layout.astro';
       </p>
 
       <p class="text-text-muted body-md mt-12">
-        Účinnost od: 5. října 2026
+        Účinnost od: 14. října 2026
       </p>
 
       </div>

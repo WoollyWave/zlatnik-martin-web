@@ -116,6 +116,14 @@ import Layout from '../../layouts/Layout.astro';
         <strong>Transfer outside the EU:</strong> PostHog may exceptionally process data in the USA (support, subprocessors). The transfer is covered by EU Standard Contractual Clauses and the EU-U.S. Data Privacy Framework.
       </p>
 
+      <h3 id="anonymous">2.5 Anonymous visit counts without consent</h3>
+      <p>
+        Without consent, that is when you keep essential only or have not decided yet, I send PostHog only an anonymous record of a page view and of a click on the phone, WhatsApp, email, map or the site's main buttons, and of a form submission. The record contains the page address without parameters and the domain of the site you came from. It never contains what you wrote in the form.
+      </p>
+      <p>
+        I use no cookies or browser storage for this, I do not read properties of your device, I create no identifier or browser fingerprint and I do not link individual records together. PostHog does not store the IP address or derive a location from it. The result is only aggregate visit counts for this website. I do not combine them with other data and do not share them with anyone else. This anonymous measurement serves only visit statistics, which is why I do not ask for consent for it.
+      </p>
+
       <h2>3. Cookies</h2>
       <p>Cookies are small text files that the website stores in your browser. I use only two types:</p>
 
@@ -126,7 +134,7 @@ import Layout from '../../layouts/Layout.astro';
 
       <h3>3.2 Analytics cookies (Google Analytics and PostHog)</h3>
       <p>
-        Only with consent. Set only after you click "Agree" in the cookie banner. If you don't consent, no analytics cookies are set (Consent Mode v2 blocks their activation) and PostHog is not loaded at all. PostHog uses no cookies; it keeps its <code>ph_*</code> entries in browser storage (localStorage).
+        Only with consent. Set only after you click "Allow" in the cookie banner. If you don't consent, no analytics cookies are set (Consent Mode v2 blocks their activation) and the PostHog library is not loaded at all; only the anonymous count described in section 2.5 is sent. PostHog uses no cookies; it keeps its <code>ph_*</code> entries in browser storage (localStorage).
       </p>
       <p class="body-md text-text-secondary">
         I don't use advertising cookies, retargeting, or any other marketing tracking.
@@ -139,7 +147,7 @@ import Layout from '../../layouts/Layout.astro';
       <ul>
         <li><strong>Hostinger International Ltd</strong> (Cyprus): web and email hosting</li>
         <li><strong>Google Ireland Limited / Google LLC</strong>: only if you consent to analytics cookies</li>
-        <li><strong>PostHog Inc.</strong> (USA, data in the EU): only if you consent to analytics cookies</li>
+        <li><strong>PostHog Inc.</strong> (USA, data in the EU): full analytics only with your consent to analytics cookies, without consent only the anonymous counts described in section 2.5</li>
         <li><strong>Accountant</strong>: for bookkeeping</li>
       </ul>
       <p>
@@ -155,7 +163,7 @@ import Layout from '../../layouts/Layout.astro';
         <li><strong>Right to restriction</strong> (Art. 18): you can ask that I only store your data without further processing.</li>
         <li><strong>Right to data portability</strong> (Art. 20): you have the right to obtain your data in a structured, machine-readable format.</li>
         <li><strong>Right to object</strong> (Art. 21): to processing based on legitimate interest.</li>
-        <li><strong>Right to withdraw consent</strong> (Art. 7(3)): you can withdraw consent to analytics cookies at any time with the "Cookie settings" button in the site footer and choosing "Decline". This deletes the Google Analytics and PostHog entries from your browser. Withdrawal does not affect processing that took place before withdrawal.</li>
+        <li><strong>Right to withdraw consent</strong> (Art. 7(3)): you can withdraw consent to analytics cookies at any time with the "Cookie settings" button in the site footer and choosing "Essential only". This deletes the Google Analytics and PostHog entries from your browser. Withdrawal does not affect processing that took place before withdrawal.</li>
         <li><strong>Right to lodge a complaint</strong> with a supervisory authority: <a href="https://www.uoou.cz" target="_blank" rel="noopener noreferrer">Czech Office for Personal Data Protection</a>, Pplk. Sochora 27, 170 00 Praha 7.</li>
       </ul>
       <p>
@@ -183,7 +191,7 @@ import Layout from '../../layouts/Layout.astro';
       </p>
 
       <p class="text-text-muted body-md mt-12">
-        Effective: 5 October 2026
+        Effective: 14 October 2026
       </p>
 
       </div>
