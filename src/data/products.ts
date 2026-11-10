@@ -29,7 +29,9 @@ export interface Product {
   priceSilver?: string;
   weightGold?: string;
   priceGold?: string;
-  /** Konec platnosti ceny (YYYY-MM-DD) — pro akční cenu. Jde do Offer.priceValidUntil. */
+  /** Začátek akční ceny (YYYY-MM-DD). Jde do Offer.validFrom; vyplnit spolu s priceValidUntil. */
+  priceValidFrom?: string;
+  /** Konec akční ceny (YYYY-MM-DD). Jde do Offer.priceValidUntil; běžná cena ho nemá. */
   priceValidUntil?: string;
   goldNote?: string;
   description: string;

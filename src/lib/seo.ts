@@ -412,9 +412,13 @@ export function productSchema(product: Product, locale: ProductLocale = 'cs') {
   // Kus vyrobený jen ve zlatě: zlato NENÍ varianta „na zakázku do 3 týdnů",
   // ale ten konkrétní kus skladem → InStock místo PreOrder a bez leadTime.
   const goldOnly = !priceSilverDisplay && !!priceGoldDisplay;
-  const defaultValidUntil = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-  // Akční cena s koncem platnosti (products.ts `priceValidUntil`) přebíjí default.
-  const priceValidUntil = product.priceValidUntil || defaultValidUntil;
+  // Platnost ceny jen u skutečné akce (products.ts `priceValidFrom` + `priceValidUntil`). Běžná cena data
+  // nemá: Google bere priceValidUntil jako konec akce a bez validFrom hlásí „Missing field validFrom“
+  // (GSC 10. 11. 2026, 76 varování; developers.google.com/search/docs/appearance/structured-data/merchant-listing).
+  const priceValidity = {
+    ...(product.priceValidFrom ? { validFrom: product.priceValidFrom } : {}),
+    ...(product.priceValidUntil ? { priceValidUntil: product.priceValidUntil } : {}),
+  };
 
   const offers: Record<string, unknown>[] = [];
 
@@ -427,7 +431,7 @@ export function productSchema(product: Product, locale: ProductLocale = 'cs') {
       itemCondition: 'https://schema.org/NewCondition',
       url: `${SITE.url}${detailUrlPath}`,
       seller: { '@id': `${SITE.url}#business` },
-      priceValidUntil,
+      ...priceValidity,
       hasMerchantReturnPolicy: merchantReturnPolicy(),
       shippingDetails: shippingDetailsCZ(),
     });
@@ -442,7 +446,7 @@ export function productSchema(product: Product, locale: ProductLocale = 'cs') {
       itemCondition: 'https://schema.org/NewCondition',
       url: `${SITE.url}${detailUrlPath}`,
       seller: { '@id': `${SITE.url}#business` },
-      priceValidUntil,
+      ...priceValidity,
       ...(goldOnly ? {} : { deliveryLeadTime: { '@type': 'QuantitativeValue', value: 3, unitText: 'weeks' } }),
       hasMerchantReturnPolicy: merchantReturnPolicy(),
       shippingDetails: shippingDetailsCZ(),
