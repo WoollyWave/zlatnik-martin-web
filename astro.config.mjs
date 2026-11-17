@@ -46,7 +46,8 @@ export default defineConfig({
         "font-src 'self'",
         // k3z.zlatnik-martin.cz = spravovaná proxy PostHogu (5. 10. 2026, src/components/PostHog.astro):
         // hity, vzdálená konfigurace a rozšíření (nahrávky, web vitals) jdou přes ni.
-        "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://k3z.zlatnik-martin.cz",
+        // app.vilim.sbs = anonymní počítadlo příchodů SBS (17. 11. 2026, src/scripts/pocitadlo-sbs.js).
+        "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://k3z.zlatnik-martin.cz https://app.vilim.sbs",
         // Nahrávky PostHogu komprimují data ve web workeru z blob: adresy.
         "worker-src 'self' blob:",
         'frame-src https://www.google.com https://maps.google.com',

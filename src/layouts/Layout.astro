@@ -233,6 +233,12 @@ const imgType = (url?: string) =>
     <CookieBanner locale={currentLocale} />
     <PostHog />
 
+    <!-- Anonymní počítadlo příchodů pro SBS (17. 11. 2026): den, druh, skupina a zdroj, bez cookies,
+         úložiště a identifikátoru; zásady bod 2.6. Zpracovaný skript (module = odložený, CSP hash). -->
+    <script>
+      import '../scripts/pocitadlo-sbs.js';
+    </script>
+
     <!-- GA gtag.js — Consent Mode v2 BASIC: skript se načte VÝHRADNĚ po souhlasu.
          Bez souhlasu (nebo při odmítnutí) na Google neodejde jediný request.
          Po souhlasu se načítá deferred (interakce/idle) — kritické pro PageSpeed. -->
