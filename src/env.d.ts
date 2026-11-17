@@ -16,6 +16,8 @@ declare global {
       udalost: (nazev: string, vlastnosti?: Record<string, unknown>) => void;
       /** Volba „Nechat nezbytné“: anonymní počet zobrazení stránky bez souhlasu (jednou za stránku). */
       bezSouhlasu: () => void;
+      /** Chyba v kódu webu do sledování chyb PostHogu (jen slugy, nikdy text od návštěvníka). */
+      chyba: (zprava: string, vlastnosti?: Record<string, unknown>) => void;
     };
   }
 }

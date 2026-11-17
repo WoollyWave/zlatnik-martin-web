@@ -487,3 +487,14 @@ během stránky platí od další stránky. Automatizovaný prohlížeč (`navig
 všechny typy událostí s `$posthog_cookieless`, `$raw_user_agent`, `bez_cookies`, úložiště a cookies prázdné;
 se souhlasem beze změny. Testovací událost `test_bez_cookies` přijata s hashem `cookieless_…`.
 **Úklid 17. 12. 2026:** blok `BEZ_COOKIES` v `src/components/PostHog.astro`, bod 2.6 a odkazy na něj v zásadách.
+
+### 17. 11. 2026 v noci: vše, co PostHog pro web umí
+
+Daniel 17. 11. 2026: „vše, co nástroj PostHog umí“. Doplněno: sledování chyb i se souhlasem (`capture_exceptions`)
+a chyby kontaktního formuláře z kódu (`__zlPostHog.chyba`: timeout, síť, chyba serveru, neplatná odpověď; jen slugy)
+v obou režimech. Zásady bod 2.4: ankety. Projekt 294701 už měl vše zapnuté (autocapture, chyby, web vitals,
+mrtvé kliky, tepelné mapy, ankety, nahrávky 90 dní s konzolí a časováním sítě, cookieless 1).
+Záměrně ne: těla a hlavičky požadavků v nahrávkách (POST formuláře nese jméno a e-mail), uvolnění maskování
+nahrávek (`maskTextSelector: *` a blok obrázků kvůli raw nahrávek v SBS), LLM observability (web nevolá jazykový
+model), Logs (konzole jde v nahrávkách). Ověřeno: Playwright s odříznutými hosty, `$exception` bez souhlasu
+i se souhlasem, regrese scénářů A–G beze změny.

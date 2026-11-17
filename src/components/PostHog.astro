@@ -185,6 +185,7 @@
         capture_dead_clicks: true,
         rageclick: true,
         capture_performance: true,          // web vitals: LCP, INP, CLS, FCP
+        capture_exceptions: true,           // sledování chyb (17. 11. 2026, Daniel: vše, co PostHog umí)
         // Těla a hlavičky požadavků nikdy, ani když je zapne UI: POST formuláře nese jméno a e-mail.
         // Konzole a časování požadavků se nahrávají podle nastavení projektu.
         session_recording: { maskAllInputs: true, recordBody: false, recordHeaders: false },
@@ -246,6 +247,13 @@
       try { ph.capture(nazev, vlastnosti, { transport: 'sendBeacon' }); } catch { /* měření nesmí nic rozbít */ }
     },
     bezSouhlasu: anonymniZobrazeni,
+    // Chyby, které web sám zachytí (formulář neodešel apod.). Bez souhlasu jen v období bez cookies.
+    chyba: (zprava, vlastnosti) => {
+      const cil = BEZ_COOKIES ? nactiBezCookies() : bezi ? nacti() : null;
+      void cil?.then((p) => {
+        try { p?.captureException(new Error(zprava), vlastnosti); } catch { /* měření nesmí nic rozbít */ }
+      });
+    },
   };
 
   // Zobrazení stránky bez souhlasu: po dřívějším „Nechat nezbytné“ hned, nerozhodnutý návštěvník až

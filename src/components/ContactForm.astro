@@ -247,16 +247,20 @@ const t = locale === 'en'
         } else if (ctrl.signal.aborted) {
           // abort během res.json() spolkne .catch → data === null; proto tahle větev před data?.error
           setStatus('error', timeoutText, true);
+          window.__zlPostHog?.chyba('Kontaktní formulář: vypršel čas', { form: 'kontakt', duvod: 'timeout' });
         } else if (data?.error) {
           setStatus('error', data.error);
+          if (res.status >= 500) window.__zlPostHog?.chyba('Kontaktní formulář: chyba serveru', { form: 'kontakt', duvod: 'server', status: res.status });
         } else {
           setStatus('error', errorFallback, true);
+          window.__zlPostHog?.chyba('Kontaktní formulář: neplatná odpověď', { form: 'kontakt', duvod: 'odpoved', status: res.status });
         }
       } catch {
         // Po timeoutu může první požadavek na serveru ještě běžet. Razítko rate-limitu
         // je až za validací, takže nový pokus 429 nemusí dostat a duplikát je možný.
         // Proto text vyzývá nejdřív zavolat nebo napsat a teprve potom posílat znovu.
         setStatus('error', ctrl.signal.aborted ? timeoutText : errorFallback, true);
+        window.__zlPostHog?.chyba('Kontaktní formulář: požadavek selhal', { form: 'kontakt', duvod: ctrl.signal.aborted ? 'timeout' : 'sit' });
       } finally {
         window.clearTimeout(timer);
         setBusy(false);
