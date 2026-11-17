@@ -1,4 +1,7 @@
 ---
+// 17. 11. 2026: dočasné anonymní měření bez souhlasu (bod 2.6, #bez-cookies; src/components/PostHog.astro,
+// PH_BEZ_COOKIES_DO). Rozhodl Daniel Vilím (plná moc za majitele). Po 16. 12. 2026 bod 2.6, odkazy na něj
+// v bodech 3.2 a 4 i datum účinnosti vrátit.
 import Layout from '../layouts/Layout.astro';
 ---
 
@@ -125,6 +128,19 @@ import Layout from '../layouts/Layout.astro';
         Nepoužívám přitom cookies ani úložiště prohlížeče, nečtu vlastnosti vašeho zařízení, nevytvářím žádný identifikátor ani otisk prohlížeče a jednotlivé záznamy mezi sebou nepropojuji. IP adresu PostHog neukládá a polohu z ní neurčuje. Vznikají z toho jen souhrnné počty návštěvnosti tohoto webu. Nepropojuji je s jinými údaji a nikomu dalšímu je nepředávám. Toto anonymní měření slouží jen ke statistice návštěvnosti, a proto k němu souhlas nežádám.
       </p>
 
+      <h3 id="bez-cookies">2.6 Dočasné anonymní měření bez souhlasu (17. 11. až 16. 12. 2026)</h3>
+      <p>
+        Od 17. 11. do 16. 12. 2026 měřím návštěvníky bez souhlasu podrobněji než podle bodu 2.5, abych měl jeden měsíc úplné údaje o návštěvnosti a poptávkách. V tomto období platí tento bod místo bodu 2.5. PostHog zaznamenává navštívené stránky (adresa bez parametrů kromě označení kampaně utm), odkud jste přišli, kliknutí a posun stránkou, odchod ze stránky, kliknutí na telefon, WhatsApp, e-mail, mapu a hlavní tlačítka, odeslání formuláře bez jeho obsahu, rychlost načítání a chyby stránky, typ zařízení a prohlížeče a přibližnou polohu (země, město).
+      </p>
+      <p>
+        Do vašeho zařízení se nic neukládá, nepoužívám cookies ani úložiště prohlížeče. Z vaší IP adresy a údajů prohlížeče PostHog spočítá anonymní otisk platný jeden den, podle kterého pozná stránky jedné návštěvy. Samotnou IP adresu neukládá, profil návštěvníka nevzniká a záznam průchodu stránkou se bez souhlasu nepořizuje. Údaje nespojuji s vaším jménem ani e-mailem.
+      </p>
+      <p>
+        <strong>Účel:</strong> přesné měření návštěvnosti webu a toho, odkud přicházejí poptávky.<br />
+        <strong>Právní základ:</strong> můj oprávněný zájem na přesném měření návštěvnosti (čl. 6 odst. 1 písm. f GDPR). Proti tomuto zpracování můžete kdykoli vznést námitku na kontaktech v bodě 1.<br />
+        <strong>Doba uchování a zpracovatel:</strong> stejně jako v bodě 2.4. Po 16. 12. 2026 toto měření samo skončí.
+      </p>
+
       <h2>3. Cookies</h2>
       <p>
         Cookies jsou drobné textové soubory, které web ukládá do vašeho prohlížeče. Používám pouze dva typy:
@@ -137,7 +153,7 @@ import Layout from '../layouts/Layout.astro';
 
       <h3>3.2 Analytické cookies (Google Analytics a PostHog)</h3>
       <p>
-        Pouze se souhlasem. Nastavují se až po kliknutí na „Povolit" v cookie liště. Pokud souhlas neudělíte, žádné analytické cookies se nenastavují (Consent Mode v2 blokuje jejich aktivaci) a knihovna PostHogu se vůbec nenačte; odchází jen anonymní počet podle bodu 2.5. PostHog cookies nepoužívá, své záznamy `ph_*` ukládá do úložiště prohlížeče (localStorage).
+        Pouze se souhlasem. Nastavují se až po kliknutí na „Povolit" v cookie liště. Pokud souhlas neudělíte, žádné analytické cookies se nenastavují (Consent Mode v2 blokuje jejich aktivaci) a knihovna PostHogu se vůbec nenačte; odchází jen anonymní měření podle bodu 2.5 (od 17. 11. do 16. 12. 2026 podle bodu 2.6). PostHog cookies nepoužívá, své záznamy `ph_*` ukládá do úložiště prohlížeče (localStorage).
       </p>
       <p class="body-md text-text-secondary">
         Nepoužívám reklamní cookies, retargeting, ani jiné marketingové sledování.
@@ -150,7 +166,7 @@ import Layout from '../layouts/Layout.astro';
       <ul>
         <li><strong>Hostinger International Ltd</strong> (Kypr): hosting webu a e-mailu</li>
         <li><strong>Google Ireland Limited / Google LLC</strong>: pouze pokud udělíte souhlas s analytickými cookies</li>
-        <li><strong>PostHog Inc.</strong> (USA, data v EU): plné měření jen se souhlasem s analytickými cookies, bez souhlasu jen anonymní počty podle bodu 2.5</li>
+        <li><strong>PostHog Inc.</strong> (USA, data v EU): plné měření jen se souhlasem s analytickými cookies, bez souhlasu jen anonymní měření podle bodu 2.5, od 17. 11. do 16. 12. 2026 podle bodu 2.6</li>
         <li><strong>Účetní</strong>: pro zpracování účetnictví</li>
       </ul>
       <p>
@@ -194,7 +210,7 @@ import Layout from '../layouts/Layout.astro';
       </p>
 
       <p class="text-text-muted body-md mt-12">
-        Účinnost od: 14. října 2026
+        Účinnost od: 17. listopadu 2026
       </p>
 
       </div>

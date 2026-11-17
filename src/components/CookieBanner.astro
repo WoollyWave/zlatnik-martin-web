@@ -13,7 +13,7 @@ const { locale = 'cs' } = Astro.props;
 const t = locale === 'en'
   ? {
       heading: 'Cookies and analytics',
-      body: 'With your consent I use Google Analytics and PostHog: statistics about how you move around the pages, where you click and where you leave. Without consent I only count page views and contact clicks anonymously and store nothing on your device. What you type into forms is never recorded. More in the',
+      body: 'With your consent I use Google Analytics and PostHog: statistics about how you move around the pages, where you click and where you leave. Without consent I only measure anonymously and store nothing on your device. What you type into forms is never recorded. More in the',
       privacyLabel: 'privacy policy',
       privacyHref: '/en/privacy/',
       decline: 'Essential only',
@@ -21,7 +21,7 @@ const t = locale === 'en'
     }
   : {
       heading: 'Cookies a měření návštěvnosti',
-      body: 'S vaším souhlasem používám Google Analytics a PostHog: statistiky o tom, jak se po stránkách pohybujete, kam klikáte a kde odcházíte. Bez souhlasu jen anonymně počítám zobrazení stránek a kliknutí na kontakt a do vašeho zařízení nic neukládám. Obsah vyplněných polí se nikdy nezaznamenává. Více v',
+      body: 'S vaším souhlasem používám Google Analytics a PostHog: statistiky o tom, jak se po stránkách pohybujete, kam klikáte a kde odcházíte. Bez souhlasu měřím jen anonymně a do vašeho zařízení nic neukládám. Obsah vyplněných polí se nikdy nezaznamenává. Více v',
       privacyLabel: 'ochraně osobních údajů',
       privacyHref: '/ochrana-osobnich-udaju/',
       decline: 'Nechat nezbytné',

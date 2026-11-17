@@ -470,3 +470,20 @@ nad něj se data zahodí). V projektu: tepelné mapy ze všech stránek, konzole
 90 dní, dotazníky povolené, filtr botů. V kódu `person_profiles: 'always'` (kohorty, retence po lidech;
 `identify()` se dál nevolá). Těla a hlavičky požadavků se nenahrávají: POST formuláře nese jméno a e-mail.
 Zásady: poloha odhadnutá z IP, chyby stránky, nahrávky 90 dní, ostatní údaje nejvýš 7 let (placený tarif).
+
+### 17. 11. 2026: PostHog bez cookies na všechno do 16. 12. 2026
+
+Daniel Vilím (plná moc za majitele): měsíc úplných dat pro porovnání a model skutečných akcí, stejně jako
+Spot Art a Talisman. Bez souhlasu měří samostatná instance posthog-js (`bezcookies`, `cookieless_mode: 'always'`,
+`persistence: 'memory'`): zobrazení, odchody, kliky a tepelné mapy, mrtvé kliky, web vitals, chyby,
+`generate_lead`, `contact_click`, `cta_click`, zdroj a UTM. Adresy bez parametrů kromě `utm_*`, identifikátory
+kliku na reklamu pryč (zůstane `reklama_klik` s názvem parametru). Nahrávky jen se souhlasem. Souhlas daný
+během stránky platí od další stránky. Automatizovaný prohlížeč (`navigator.webdriver`) bez souhlasu nic.
+17. 12. 2026 00:00 se samo vypne a vrátí se anonymní počty (bod 2.5). V projektu 294701
+`cookieless_server_hash_mode = 1`. Zásady CZ/EN bod 2.6, účinnost od 17. 11. 2026, lišta obecněji.
+
+**Ověřeno:** typecheck, build; Playwright nad buildem pod ostrou doménou s odříznutými měřicími hosty
+(nerozhodnutý, odmítl, souhlas, souhlas během stránky, webdriver, po konci, těsně před koncem): bez souhlasu
+všechny typy událostí s `$posthog_cookieless`, `$raw_user_agent`, `bez_cookies`, úložiště a cookies prázdné;
+se souhlasem beze změny. Testovací událost `test_bez_cookies` přijata s hashem `cookieless_…`.
+**Úklid 17. 12. 2026:** blok `BEZ_COOKIES` v `src/components/PostHog.astro`, bod 2.6 a odkazy na něj v zásadách.
