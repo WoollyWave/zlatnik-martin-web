@@ -6,6 +6,7 @@
  */
 import Layout from '../layouts/Layout.astro';
 import Button from '../components/Button.astro';
+import SeasonNotice from '../components/SeasonNotice.astro';
 import PhotoFrame from '../components/PhotoFrame.astro';
 import PortfolioListCard from '../components/PortfolioListCard.astro';
 import { portfolioCases } from '../data/portfolio';
@@ -320,6 +321,8 @@ const processSteps = isEn
             <span class="w-1.5 h-1.5 rounded-full bg-success pulse-dot"></span>
             {t.heroStatus}
           </span>
+
+          <SeasonNotice locale={locale} variant="compact" class="hero-season mt-8" />
 
           <!-- Meta row — skryté na mobile (clean hero, info dostupné v JSON-LD + /o-dilne + footer) -->
           <div class="hidden sm:grid grid-cols-3 gap-4 sm:gap-6 mt-10 pt-6 border-t border-border hero-meta">

@@ -6,6 +6,7 @@
  */
 import Layout from '../layouts/Layout.astro';
 import ContactForm from '../components/ContactForm.astro';
+import SeasonNotice from '../components/SeasonNotice.astro';
 import IconArrowUpRight from '../components/IconArrowUpRight.astro';
 import FAQ from '../components/FAQ.astro';
 import { SITE } from '../data/site';
@@ -143,6 +144,7 @@ const contactMethods = [
         <h1 class="mt-6">
           {t.heroHeading} <em>{t.heroHeadingEm}</em>.
         </h1>
+        <SeasonNotice locale={locale} class="mt-8" />
       </div>
     </div>
   </section>

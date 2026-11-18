@@ -8,6 +8,7 @@
  */
 import Layout from '../layouts/Layout.astro';
 import Button from '../components/Button.astro';
+import SeasonNotice from '../components/SeasonNotice.astro';
 import FAQ from '../components/FAQ.astro';
 import { SITE } from '../data/site';
 import { graph, jewelryRepairServiceSchema, faqPageSchema, breadcrumbSchema, siteEntities } from '../lib/seo';
@@ -268,6 +269,7 @@ const HERO = '/images/opravy--hero--martin-portret';
             <Button cta="hero-hlavni" href={SITE.phoneHref} variant="primary">{t.heroPrimary}</Button>
             <Button cta="hero-vedlejsi" href={t.heroSecondaryHref} variant="secondary">{t.heroSecondary}</Button>
           </div>
+          <SeasonNotice locale={locale} class="mt-10" />
         </div>
 
         <!-- Photo -->

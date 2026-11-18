@@ -52,6 +52,7 @@ function animateHero() {
     ['.hero-copy', 0.3, { opacity: 0, y: 16 }],
     ['.hero-btn-group > *', 0.45, { opacity: 0, y: 12, stagger: 0.07 }],
     ['.hero-status', 0.7, { opacity: 0, y: 10 }],
+    ['.hero-season', 0.78, { opacity: 0, y: 10 }],
     ['.hero-meta > div', 0.85, { opacity: 0, y: 12, stagger: 0.07 }],
     ['.hero-img-wrap', 0.2, { scale: 1.05, opacity: 0, duration: 1.4, ease: 'power2.out' }],
     ['.hero-plaque', 1.1, { opacity: 0, y: 16 }],

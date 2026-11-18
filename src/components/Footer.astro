@@ -1,5 +1,6 @@
 ---
 import { SITE } from '../data/site';
+import SeasonNotice from './SeasonNotice.astro';
 import { useTranslations, localizedPath, type Locale } from '../i18n';
 
 interface Props {
@@ -157,6 +158,7 @@ const navHeading = locale === 'en' ? 'Navigation' : 'Navigace';
             <a href={SITE.emailHref} class="hover:text-gold-deep transition-colors">{SITE.email}</a>
             <a href={SITE.whatsapp} target="_blank" rel="noopener noreferrer" class="hover:text-gold-deep transition-colors">WhatsApp</a>
             <span>{SITE.address.full}</span>
+            <SeasonNotice locale={locale} variant="closure" class="text-text-secondary" />
           </div>
         </div>
       </div>

@@ -41,3 +41,31 @@ export const SITE = {
     en: 'By phone appointment',
   },
 } as const;
+
+/* Vánoční provoz 2026 podle Martinových cedulek (WhatsApp 7. 11. 2026).
+   Zobrazuje SeasonNotice.astro. Build po `endsAt` ho vynechá, starší build
+   ho po `endsAt` schová v prohlížeči. Po 2. 1. 2027 smazat i s komponentou. */
+export const SEASON = {
+  endsAt: '2027-01-03T00:00:00+01:00',
+  cs: {
+    label: 'Provoz o Vánocích',
+    repairs: 'Opravy přijaté od 1. 11. do 22. 12. budou hotové nejdříve v polovině ledna, protože teď vyrábím vánoční zakázky.',
+    resizing: 'Úpravy velikosti stihnu i v tomto období do jednoho pracovního týdne.',
+    closure: '23. 12. jen vyzvedávání hotových zakázek, od 24. 12. do 2. 1. mám dovolenou.',
+    thanks: 'Děkuji za pochopení.',
+    compact: 'Opravy přijaté do 22. 12. budou hotové nejdříve v polovině ledna, úpravy velikosti do týdne. 23. 12. jen vyzvedávání zakázek, 24. 12.–2. 1. dovolená.',
+    closureShort: '23. 12. jen vyzvedávání zakázek, 24. 12.–2. 1. dovolená.',
+  },
+  en: {
+    label: 'Christmas at the workshop',
+    repairs: 'Repairs taken in between 1 November and 22 December will be ready in mid-January at the earliest, as I am making Christmas commissions now.',
+    resizing: 'Resizing still takes no more than one working week.',
+    closure: 'On 23 December I only hand over finished orders. From 24 December to 2 January I am on holiday.',
+    thanks: 'Thank you for understanding.',
+    compact: 'Repairs taken in by 22 December will be ready in mid-January at the earliest, resizing within a week. 23 December collection only, closed 24 December – 2 January.',
+    closureShort: '23 December collection only, closed 24 December – 2 January.',
+  },
+} as const;
+
+/** Platí vánoční provoz v okamžiku buildu? */
+export const seasonActive = (now: Date = new Date()) => now < new Date(SEASON.endsAt);

@@ -1,0 +1,51 @@
+---
+/**
+ * Vánoční provoz 2026 (texty a konec v SEASON, src/data/site.ts).
+ * full = štítek + tři věty (opravy, kontakt), compact = štítek + jedna věta (úvod),
+ * closure = jen dny výdeje a dovolené (patička). Bez rámečku: na webu žádné box-callouty.
+ */
+import { SEASON, seasonActive } from '../data/site';
+import { czTypo } from '../lib/text';
+import type { Locale } from '../i18n';
+
+interface Props {
+  locale?: Locale;
+  variant?: 'full' | 'compact' | 'closure';
+  class?: string;
+}
+const { locale = 'cs', variant = 'full', class: className = '' } = Astro.props;
+// Data drží pohromadě: „24. 12.“, „1 November“ a rozsah „24. 12.–2. 1.“ se nesmí lámat.
+const MONTHS = 'January|February|March|April|May|June|July|August|September|October|November|December';
+const typo = (text: string) =>
+  czTypo(text)
+    .replace(/(\d{1,2}\.) (\d{1,2}\.)/g, '$1\u00A0$2')
+    .replace(/(\d\.)–(\d)/g, '$1\u2060–\u2060$2')
+    .replace(new RegExp(`(\\d{1,2}) (${MONTHS})`, 'g'), '$1\u00A0$2');
+const s = Object.fromEntries(
+  Object.entries(SEASON[locale]).map(([k, v]) => [k, typo(v)]),
+) as Record<keyof (typeof SEASON)['cs'], string>;
+const show = seasonActive();
+---
+{show && variant === 'closure' && (
+  <p class={`season-notice ${className}`} data-season-until={SEASON.endsAt}>{s.closureShort}</p>
+)}
+{show && variant !== 'closure' && (
+  <div class={`season-notice ${className}`} data-season-until={SEASON.endsAt}>
+    <p class="label-dot">{s.label}</p>
+    {variant === 'compact' ? (
+      <p class="mt-3 body-md text-text-secondary max-w-xl">{s.compact}</p>
+    ) : (
+      <p class="mt-3 body-md text-text-secondary max-w-xl">
+        {s.repairs} {s.resizing} {s.closure} {s.thanks}
+      </p>
+    )}
+  </div>
+)}
+
+<script>
+  // Pojistka pro build starší než konec provozu: po termínu oznámení schovat.
+  document.querySelectorAll<HTMLElement>('[data-season-until]').forEach((el) => {
+    const until = Date.parse(el.dataset.seasonUntil ?? '');
+    if (!Number.isNaN(until) && Date.now() >= until) el.remove();
+  });
+</script>

@@ -498,3 +498,25 @@ Záměrně ne: těla a hlavičky požadavků v nahrávkách (POST formuláře ne
 nahrávek (`maskTextSelector: *` a blok obrázků kvůli raw nahrávek v SBS), LLM observability (web nevolá jazykový
 model), Logs (konzole jde v nahrávkách). Ověřeno: Playwright s odříznutými hosty, `$exception` bez souhlasu
 i se souhlasem, regrese scénářů A–G beze změny.
+
+---
+
+## 19. 11. 2026: vánoční provoz podle Martinových cedulek
+
+Martin 7. 11. 2026 poslal na WhatsApp fotky cedulek z dílny („dalo by se to tam nějak připsat?“):
+opravy přijaté 1. 11.–22. 12. hotové nejdříve v polovině ledna kvůli vánočním zakázkám, úpravy velikosti
+do jednoho pracovního týdne, 23. 12. jen vyzvedávání zakázek, 24. 12. 2026–2. 1. 2027 dovolená.
+
+- `src/data/site.ts`: `SEASON` (texty CZ/EN, konec `2027-01-03T00:00+01:00`) a `seasonActive()`.
+- `src/components/SeasonNotice.astro`: varianty `full` (opravy, kontakt), `compact` (hero úvodu) a `closure`
+  (patička na všech stránkách). Bez rámečku, štítek `label-dot` + odstavec `text-secondary`. Data drží
+  nezlomitelné mezery a rozsah „24. 12.–2. 1.“ se na mobilu neláme.
+- Build po konci provozu oznámení vynechá; starší build ho po konci schová v prohlížeči (`data-season-until`).
+- Úvod CZ/EN pod „Přijímám zakázky“ (+ krok `.hero-season` v hero timeline), hero oprav pod tlačítky,
+  hero kontaktu pod nadpisem, patička pod adresou.
+- Celostránkový pruh nahoře záměrně ne: navigace je plovoucí `fixed top-4` a všechny stránky jedou s `navOverlay`,
+  pruh by navigaci překryl nebo vyžadoval zásah do layoutu všech šablon kvůli šesti týdnům.
+- Trvalé texty („většina oprav do 5 pracovních dnů“, FAQ, schéma) beze změny, oznámení je hned u nich.
+
+**Úklid po 2. 1. 2027:** smazat `SEASON`, `seasonActive`, `SeasonNotice.astro`, jeho čtyři použití a krok
+`.hero-season` v `src/scripts/animations.ts`.
