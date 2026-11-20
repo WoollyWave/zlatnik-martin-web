@@ -518,5 +518,11 @@ do jednoho pracovního týdne, 23. 12. jen vyzvedávání zakázek, 24. 12. 2026
   pruh by navigaci překryl nebo vyžadoval zásah do layoutu všech šablon kvůli šesti týdnům.
 - Trvalé texty („většina oprav do 5 pracovních dnů“, FAQ, schéma) beze změny, oznámení je hned u nich.
 
-**Úklid po 2. 1. 2027:** smazat `SEASON`, `seasonActive`, `SeasonNotice.astro`, jeho čtyři použití a krok
-`.hero-season` v `src/scripts/animations.ts`.
+**20. 11. 2026, Daniel:** v heru úvodu oznámení zapadá. Přesunuto do samostatného pruhu pod hero úvodu
+(varianta `band`: pás `bg-gold-soft/45`, nadpis h2, seznam Opravy / Úpravy velikosti / 23. 12. / 24. 12.–2. 1.,
+„Děkuji za pochopení“), z hera pryč i s krokem `.hero-season`. Vyskakovací okno na časovač záměrně ne: koliduje
+s cookie lištou (0,6 s), na mobilu by zakrylo stránku hned po příchodu a house pravidlo automatické popupy
+zakazuje (vilim-ux § 9). Popup jen kdyby dílna byla úplně zavřená a nesměla přijmout poptávku.
+
+**Úklid po 2. 1. 2027:** smazat `SEASON`, `seasonActive`, `SeasonNotice.astro` a jeho čtyři použití
+(pruh v `HomePage`, `RepairsPage`, `ContactPage`, `Footer`).

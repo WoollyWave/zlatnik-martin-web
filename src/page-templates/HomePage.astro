@@ -322,8 +322,6 @@ const processSteps = isEn
             {t.heroStatus}
           </span>
 
-          <SeasonNotice locale={locale} variant="compact" class="hero-season mt-8" />
-
           <!-- Meta row — skryté na mobile (clean hero, info dostupné v JSON-LD + /o-dilne + footer) -->
           <div class="hidden sm:grid grid-cols-3 gap-4 sm:gap-6 mt-10 pt-6 border-t border-border hero-meta">
             <div>
@@ -384,6 +382,9 @@ const processSteps = isEn
       </div>
     </div>
   </section>
+
+  <!-- ====== VÁNOČNÍ PROVOZ — do 2. 1. 2027, pak samo zmizí (SEASON v site.ts) ====== -->
+  <SeasonNotice locale={locale} variant="band" />
 
   <!-- ====== SELECTED WORKS — Vertical list ====== -->
   <section class="bg-bg-primary border-b border-border section-lg">

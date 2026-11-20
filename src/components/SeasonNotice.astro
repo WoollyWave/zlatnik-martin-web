@@ -1,7 +1,7 @@
 ---
 /**
  * Vánoční provoz 2026 (texty a konec v SEASON, src/data/site.ts).
- * full = štítek + tři věty (opravy, kontakt), compact = štítek + jedna věta (úvod),
+ * band = samostatný pruh pod hero úvodu, full = štítek + odstavec (opravy, kontakt),
  * closure = jen dny výdeje a dovolené (patička). Bez rámečku: na webu žádné box-callouty.
  */
 import { SEASON, seasonActive } from '../data/site';
@@ -10,7 +10,7 @@ import type { Locale } from '../i18n';
 
 interface Props {
   locale?: Locale;
-  variant?: 'full' | 'compact' | 'closure';
+  variant?: 'band' | 'full' | 'closure';
   class?: string;
 }
 const { locale = 'cs', variant = 'full', class: className = '' } = Astro.props;
@@ -18,28 +18,49 @@ const { locale = 'cs', variant = 'full', class: className = '' } = Astro.props;
 const MONTHS = 'January|February|March|April|May|June|July|August|September|October|November|December';
 const typo = (text: string) =>
   czTypo(text)
-    .replace(/(\d{1,2}\.) (\d{1,2}\.)/g, '$1\u00A0$2')
-    .replace(/(\d\.)–(\d)/g, '$1\u2060–\u2060$2')
-    .replace(new RegExp(`(\\d{1,2}) (${MONTHS})`, 'g'), '$1\u00A0$2');
-const s = Object.fromEntries(
-  Object.entries(SEASON[locale]).map(([k, v]) => [k, typo(v)]),
-) as Record<keyof (typeof SEASON)['cs'], string>;
+    .replace(/(\d{1,2}\.) (\d{1,2}\.)/g, '$1 $2')
+    .replace(/(\d\.)–(\d)/g, '$1⁠–⁠$2')
+    .replace(new RegExp(`(\\d{1,2}) (${MONTHS})`, 'g'), '$1 $2');
+const d = SEASON[locale];
 const show = seasonActive();
 ---
-{show && variant === 'closure' && (
-  <p class={`season-notice ${className}`} data-season-until={SEASON.endsAt}>{s.closureShort}</p>
+{show && variant === 'band' && (
+  <section
+    class={`season-notice bg-gold-soft/45 border-b border-border section-md ${className}`}
+    data-season-until={SEASON.endsAt}
+    aria-labelledby="vanoce-nadpis"
+  >
+    <div class="max-w-[1400px] mx-auto px-6 sm:px-8 lg:px-14" data-anim="up">
+      <div class="grid lg:grid-cols-[0.8fr_1.2fr] gap-8 lg:gap-20 items-start">
+        <div>
+          <span class="label-dot">{typo(d.bandLabel)}</span>
+          <h2 id="vanoce-nadpis" class="mt-5">{d.bandHeadingPre} <em>{d.bandHeadingEm}</em></h2>
+        </div>
+        <div>
+          <dl class="divide-y divide-text-primary/10 border-y border-text-primary/10">
+            {d.rows.map((row) => (
+              <div class="grid sm:grid-cols-[12rem_1fr] gap-1 sm:gap-8 py-4 sm:py-5">
+                <dt class="body-lg font-medium text-text-primary">{typo(row.term)}</dt>
+                <dd class="body-lg text-text-secondary">{typo(row.text)}</dd>
+              </div>
+            ))}
+          </dl>
+          <p class="mt-6 body-md text-text-secondary">{typo(d.thanks)}</p>
+        </div>
+      </div>
+    </div>
+  </section>
 )}
-{show && variant !== 'closure' && (
+{show && variant === 'full' && (
   <div class={`season-notice ${className}`} data-season-until={SEASON.endsAt}>
-    <p class="label-dot">{s.label}</p>
-    {variant === 'compact' ? (
-      <p class="mt-3 body-md text-text-secondary max-w-xl">{s.compact}</p>
-    ) : (
-      <p class="mt-3 body-md text-text-secondary max-w-xl">
-        {s.repairs} {s.resizing} {s.closure} {s.thanks}
-      </p>
-    )}
+    <p class="label-dot">{typo(d.label)}</p>
+    <p class="mt-3 body-md text-text-secondary max-w-xl">
+      {typo(`${d.repairs} ${d.resizing} ${d.closure} ${d.thanks}`)}
+    </p>
   </div>
+)}
+{show && variant === 'closure' && (
+  <p class={`season-notice ${className}`} data-season-until={SEASON.endsAt}>{typo(d.closureShort)}</p>
 )}
 
 <script>
