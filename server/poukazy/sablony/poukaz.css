@@ -1,0 +1,65 @@
+/* Poukaz A4 → přehyb na A5. Barvy a písma z design systému webu (src/styles/global.css):
+   bg-primary #F1EEE5, text #1E1B18 / #5F5A54 / #6B665E, border #E5DFD6,
+   gold-primary #C6A85A jen jako linka a bod, zlatý text jen gold-deep #7B6529. */
+@font-face { font-family: 'Playfair'; font-style: normal; font-weight: 400; src: url('pisma/PlayfairDisplay-Regular.ttf') format('truetype'); }
+@font-face { font-family: 'Playfair'; font-style: italic; font-weight: 400; src: url('pisma/PlayfairDisplay-Italic.ttf') format('truetype'); }
+@font-face { font-family: 'GeneralSans'; font-style: normal; font-weight: 400; src: url('pisma/GeneralSans-Regular.ttf') format('truetype'); }
+@font-face { font-family: 'GeneralSans'; font-style: normal; font-weight: 500; src: url('pisma/GeneralSans-Medium.ttf') format('truetype'); }
+
+@page { size: A4 portrait; margin: 0; }
+* { margin: 0; padding: 0; }
+body { font-family: 'GeneralSans'; color: #1E1B18; font-size: 9pt; line-height: 1.45; }
+p { margin: 0; }
+
+.karta { position: absolute; left: 12mm; width: 186mm; height: 124.5mm; background: #F1EEE5; border: 0.5pt solid #DCD3C5; overflow: hidden; }
+.lic { top: 12mm; }
+.rub { top: 160.5mm; }
+.ramecek { position: absolute; left: 3mm; top: 3mm; width: 178.6mm; height: 117.1mm; border: 0.4pt solid #C6A85A; }
+
+/* --- líc --- */
+.lic-text { position: absolute; left: 13mm; top: 12mm; width: 86mm; height: 100.5mm; }
+.lic-foto { position: absolute; right: 5mm; top: 17.25mm; width: 90mm; height: 90mm; }
+.lic-foto img { width: 90mm; height: 90mm; }
+
+.znacka { height: 11mm; }
+.monogram { display: inline-block; width: 10mm; height: 10mm; line-height: 10mm; border-radius: 5mm; border: 0.4pt solid #E5DFD6; background: #FFFFFF;
+  text-align: center; font-weight: 500; font-size: 6.5pt; letter-spacing: 0.2em; color: #7B6529; vertical-align: middle; }
+.znacka-text { display: inline-block; vertical-align: middle; margin-left: 2.5mm; }
+.znacka-radek { display: block; font-size: 7pt; color: #6B665E; line-height: 1.1; }
+.znacka-jmeno { display: block; font-family: 'Playfair'; font-style: italic; font-size: 12pt; line-height: 1.1; }
+
+.stitek { margin-top: 5mm; font-weight: 500; font-size: 7pt; letter-spacing: 0.18em; text-transform: uppercase; color: #5F5A54; }
+.bod { display: inline-block; width: 1.6mm; height: 1.6mm; border-radius: 0.8mm; background: #C6A85A; margin-right: 2.2mm; vertical-align: 0.3mm; }
+.hodnota { margin-top: 1mm; font-family: 'Playfair'; line-height: 1.05; letter-spacing: -0.01em; }
+.na-co { margin-top: 2mm; font-size: 9pt; line-height: 13pt; color: #5F5A54; width: 78mm; }
+.venovani { margin-top: 4mm; font-weight: 500; font-size: 10pt; }
+.tecka { color: #C6A85A; }
+.vzkaz { margin-top: 1.5mm; font-family: 'Playfair'; font-style: italic; font-size: 10.5pt; line-height: 14pt; color: #5F5A54; width: 82mm; }
+
+.spodek { position: absolute; left: 0; top: 87mm; width: 86mm; border-top: 0.5pt solid #DCD3C5; border-collapse: collapse; }
+.spodek td { width: 50%; padding-top: 3.5mm; vertical-align: top; }
+.pole-stitek { font-weight: 500; font-size: 6.5pt; letter-spacing: 0.16em; text-transform: uppercase; color: #6B665E; }
+.pole-hodnota { margin-top: 1mm; font-weight: 500; font-size: 10.5pt; }
+.kod { letter-spacing: 0.08em; }
+
+/* --- rub --- */
+.rub .stitek { position: absolute; left: 13mm; top: 12mm; margin: 0; }
+.rub-nadpis { position: absolute; left: 13mm; top: 18mm; font-family: 'Playfair'; font-weight: 400; font-size: 22pt; line-height: 1.15; }
+.rub-nadpis em { font-style: italic; color: #7B6529; }
+.kroky { position: absolute; left: 13mm; top: 40mm; width: 160mm; border-collapse: collapse; }
+.krok { width: 33.33%; vertical-align: top; border-top: 0.5pt solid #DCD3C5; padding: 3mm 6mm 0 0; }
+.krok-cislo { font-size: 7pt; color: #6B665E; }
+.krok-nadpis { margin-top: 1.5mm; font-family: 'Playfair'; font-size: 13pt; line-height: 1.2; }
+.krok-text { margin-top: 1.5mm; font-size: 8.5pt; line-height: 12pt; color: #5F5A54; }
+.kontakt { position: absolute; left: 13mm; top: 86mm; width: 160mm; border-top: 0.5pt solid #DCD3C5; border-collapse: collapse; }
+.kontakt td { width: 33.33%; vertical-align: top; padding-top: 3.5mm; }
+.kontakt-hodnota { margin-top: 1mm; font-weight: 500; font-size: 9.5pt; }
+.rub-vzkaz { position: absolute; left: 90mm; top: 12mm; width: 83mm; }
+.rub-vzkaz .vzkaz { margin-top: 1.5mm; font-size: 9pt; line-height: 12pt; width: 83mm; }
+/* Dlouhý vzkaz vpravo nahoře posune kroky a kontakt níž (patička zůstává). */
+.s-vzkazem .kroky { top: 49mm; }
+.s-vzkazem .kontakt { top: 91mm; }
+.paticka { position: absolute; left: 13mm; bottom: 9mm; font-size: 6.5pt; color: #6B665E; letter-spacing: 0.02em; }
+
+.vodoznak { position: absolute; left: 30mm; top: 45mm; font-family: 'GeneralSans'; font-weight: 500; font-size: 60pt; letter-spacing: 0.3em; text-transform: uppercase;
+  color: #B64536; opacity: 0.12; transform: rotate(-12deg); }
