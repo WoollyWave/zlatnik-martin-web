@@ -3,6 +3,7 @@ import { SITE } from '../data/site';
 import { useTranslations, localizedPath, type Locale } from '../i18n';
 import LangSwitcher from './LangSwitcher.astro';
 import IconArrowUpRight from './IconArrowUpRight.astro';
+import Logo from './Logo.astro';
 
 interface Props {
   /** Pokud `true`, Nav pluje jako overlay nad první sekcí (skryje 96px spacer). Sekce pak musí mít vlastní padding-top. */
@@ -79,14 +80,9 @@ function isActive(match: string[]) {
     <nav id="main-nav" class="relative flex items-center justify-between h-[72px] px-2 sm:px-3 lg:px-4 rounded-full border border-border/75 bg-bg-primary/96 sm:bg-bg-primary/88 sm:backdrop-blur-md shadow-float" aria-label={t('nav.aria')}>
 
       <!-- Brand -->
-      <a href={homePath} class="flex items-center gap-2.5 shrink-0 relative z-20" aria-label={t('nav.brandHomeAria')}>
-        <div class="h-11 w-11 rounded-full border border-border bg-white/70 flex items-center justify-center text-[12px] text-gold-deep font-medium tracking-[0.22em] uppercase font-sans shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]">
-          MŠ
-        </div>
-        <div class="hidden sm:flex flex-col leading-[1.1] pt-[1px]">
-          <span class="text-[clamp(0.75rem,0.7rem+0.15vw,0.8125rem)] tracking-[0.01em] text-text-muted font-sans">{t('nav.brandLine')}</span>
-          <span class="text-[1.1rem] tracking-[-0.02em] text-text-primary font-serif italic">Martin Ševr</span>
-        </div>
+      <a href={homePath} class="flex items-center shrink-0 relative z-20 pl-2 sm:pl-3" aria-label={t('nav.brandHomeAria')}>
+        <Logo varianta="znak" class="inline-block sm:hidden w-11 text-gold-deep" />
+        <Logo varianta="navigace" class="hidden sm:inline-block w-[180px] text-gold-deep" />
       </a>
 
       <!-- Center links — desktop ≥1280px -->

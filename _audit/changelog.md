@@ -538,3 +538,24 @@ na fotce by na mobilu zakryl prsten. Zdroje (pozadí A–C, kompozity, `compose.
 **Úklid po 2. 1. 2027:** smazat `SEASON`, `seasonActive`, `SeasonNotice.astro` a jeho čtyři použití
 (sekce v `HomePage`, `RepairsPage`, `ContactPage`, `Footer`) a obrázky `homepage--vanoce--prsten-darek*`.
 Zkontrolovat, jestli je prsten skladem/20 pořád skladem; když ne, odkaz z fotky vede na prodaný kus.
+
+---
+
+## 20. 11. 2026: nové logo a favikona
+
+Daniel 20. 11. 2026: monogram „MŠ“ (vznikl při stavbě webu jako náhražka) působil lacině, i na poukazu.
+Martin přitom má vlastní znak (Facebook: kruh „Zlatnická dílna · Martin Ševr“ s kresbou briliantu).
+Tři směry z GPT Image (A vylepšený znak, B nápis s briliantem místo háčku nad Š, C liniový prsten);
+Daniel vybral **B** na web, **A** jako druhou variantu na sítě a tisk.
+
+- Vektory postavené znovu v písmu webu (Playfair Display 500 z variabilního písma, General Sans), text
+  převedený na křivky (HarfBuzz + fontTools), briliant kreslený. Zdroj, skript a předlohy:
+  `~/weby/Zlatnik martin/brand/logo-2026-11/` (`sestav_logo.py`, SVG, PNG 1080/2400, průhledné varianty).
+- Web: `src/components/Logo.astro` (inline SVG, barva `currentColor`). Navigace: nápis `w-[180px]`, na mobilu
+  znak Š v kruhu; patička: nápis + podtitulek v HTML (`nav.brandLine`, přeloží se). Monogram pryč z Nav i Footer.
+- Pasti: globální `svg { height: auto; max-width: 100% }` a `a { color: inherit }` v `global.css` stojí mimo
+  vrstvy Tailwindu a přebíjí utility na SVG i odkazu → rozměr a barvu nese obalový `span`, výšku dopočítá
+  `aspect-[w/h]` (inline style by blokovala CSP). Výchozí display na obalu neuvádět, přebil by `hidden`.
+- Favikony: tmavý čtverec `#1E1B18`, Š v `#C6A85A` s plným briliantem (čitelné v 16 px); `favicon.svg`,
+  `.ico` 16/32/48, PNG 48/96/192, `apple-touch-icon` 180; cache-buster `?v=3` v `Layout.astro`.
+- Poukaz (PDF) převezme logo v session voucherů.

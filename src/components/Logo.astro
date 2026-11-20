@@ -1,0 +1,31 @@
+---
+/**
+ * Logo zlatnické dílny (20. 11. 2026, směr B): „Martin Ševr“ v Playfair Display 500
+ * s briliantem místo háčku nad Š, text převedený na křivky. Barva přes currentColor.
+ * Zdroj a předlohy pro tisk: ~/weby/Zlatnik martin/brand/logo-2026-11/ (sestav_logo.py).
+ *
+ * navigace = nápis (navigace, patička; podtitulek je v patičce HTML, v SVG by byl nečitelný),
+ * znak = Š s briliantem v kruhu (mobilní navigace, favikona má vlastní tmavou verzi).
+ * Plné logo s podtitulkem pro tisk a sítě je jen v brand složce.
+ * Popis nese odkaz kolem loga (aria-label), SVG je pro čtečky skryté.
+ */
+import logoNavigace from '../assets/logo/web-logo-navigace.svg?raw';
+import znak from '../assets/logo/web-znak.svg?raw';
+
+interface Props {
+  varianta: 'navigace' | 'znak';
+  class?: string;
+}
+const { varianta, class: trida = '' } = Astro.props;
+const zdroj = varianta === 'navigace' ? logoNavigace : znak;
+// Šířku, display a barvu nese obal (třídy od volajícího; výchozí display neuvádět, přebil by
+// `hidden`). Globální `svg { height: auto; max-width: 100% }` a `a { color: inherit }` v global.css
+// stojí mimo vrstvy Tailwindu a přebíjí utility na samotném SVG. SVG obal vyplní a výšku
+// dopočítá poměr stran viewBoxu (inline style by blokovala CSP s hashi). Po přegenerování
+// loga poměry zkontrolovat.
+const pomer = varianta === 'navigace' ? 'aspect-[1077/228]' : 'aspect-square';
+const svg = zdroj
+  .replace(/\s(width|height)="[\d.]+"/g, '')
+  .replace('<svg ', `<svg class="block w-full ${pomer}" aria-hidden="true" focusable="false" `);
+---
+<span class={`shrink-0 ${trida}`} set:html={svg} />
