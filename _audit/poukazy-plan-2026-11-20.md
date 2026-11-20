@@ -13,7 +13,9 @@ bez platební brány (převod s QR platbou), karta (Stripe nebo Comgate, Daniel:
   - Veřejné skripty `public/api/poukazy/*.php`, logika, data a knihovny mimo `public_html`:
     `~/domains/zlatnik-martin.cz/poukazy/` (SQLite, `vendor/`, vygenerovaná PDF, log).
   - Vzor bezpečnosti ze `send.php`: Origin, honeypot, rate limit pod `flock`, záznam mimo web.
-- **Databáze:** SQLite (jedna dílna, jednotky objednávek denně; záloha = kopie souboru).
+- **Databáze:** SQLite na Hostingeru (jedna dílna, jednotky objednávek denně; záloha = kopie souboru). Daniel 21. 11. 2026
+  zvažoval Cloudflare D1, rozhodl „nech to na Hostingeru“: backend tam běží, D1 by chtěla nový účet Martina a každá
+  objednávka by závisela na cizím API. D1 má smysl jen při přesunu celého prodeje na Worker (jako Spotart).
 - **PDF:** `dompdf/dompdf` 3.1.6 (2026-07-20; GHSA z 22. 7. 2026 všechny `< 3.1.6`), HTML šablona
   s vlastními písmy, `isRemoteEnabled=false`, chroot na složku šablony. Faktura stejnou cestou.
 - **QR platba:** `chillerlan/php-qrcode` 6.0.1 (2026-03-18, bez GHSA), řetězec SPAYD
