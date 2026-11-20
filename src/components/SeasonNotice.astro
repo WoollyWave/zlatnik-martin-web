@@ -1,12 +1,14 @@
 ---
 /**
  * Vánoční provoz 2026 (texty a konec v SEASON, src/data/site.ts).
- * band = samostatný pruh pod hero úvodu, full = štítek + odstavec (opravy, kontakt),
+ * band = sekce pod hero úvodu (fotka + seznam, stejná anatomie jako Služby a ceny), full = štítek + odstavec (opravy, kontakt),
  * closure = jen dny výdeje a dovolené (patička). Bez rámečku: na webu žádné box-callouty.
  */
 import { SEASON, seasonActive } from '../data/site';
 import { czTypo } from '../lib/text';
 import type { Locale } from '../i18n';
+import PhotoFrame from './PhotoFrame.astro';
+import Button from './Button.astro';
 
 interface Props {
   locale?: Locale;
@@ -22,30 +24,56 @@ const typo = (text: string) =>
     .replace(/(\d\.)–(\d)/g, '$1⁠–⁠$2')
     .replace(new RegExp(`(\\d{1,2}) (${MONTHS})`, 'g'), '$1 $2');
 const d = SEASON[locale];
+const IMG = '/images/homepage--vanoce--prsten-darek';
 const show = seasonActive();
 ---
 {show && variant === 'band' && (
   <section
-    class={`season-notice bg-gold-soft/45 border-b border-border section-md ${className}`}
+    class={`season-notice relative bg-bg-primary border-b border-border section-lg overflow-hidden ${className}`}
     data-season-until={SEASON.endsAt}
     aria-labelledby="vanoce-nadpis"
   >
-    <div class="max-w-[1400px] mx-auto px-6 sm:px-8 lg:px-14" data-anim="up">
-      <div class="grid lg:grid-cols-[0.8fr_1.2fr] gap-8 lg:gap-20 items-start">
-        <div>
-          <span class="label-dot">{typo(d.bandLabel)}</span>
-          <h2 id="vanoce-nadpis" class="mt-5">{d.bandHeadingPre} <em>{d.bandHeadingEm}</em></h2>
+    <div class="radial-overlay"></div>
+    <div class="relative max-w-[1400px] mx-auto px-6 sm:px-8 lg:px-14">
+      <div class="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+        <!-- Skutečný prsten (skladem/20) ve vygenerované scéně: čl. 50 AI Act → viditelný štítek AI. -->
+        <div class="relative overflow-hidden" data-anim="up">
+          <picture>
+            <source type="image/avif" srcset={`${IMG}.avif 800w, ${IMG}@2x.avif 1280w`} sizes="(min-width: 1024px) 45vw, 100vw" />
+            <img
+              src={`${IMG}.webp`}
+              srcset={`${IMG}.webp 800w, ${IMG}@2x.webp 1280w`}
+              sizes="(min-width: 1024px) 45vw, 100vw"
+              width="800" height="600"
+              alt={d.photoAlt}
+              loading="lazy"
+              decoding="async"
+              class="block w-full h-auto"
+            />
+          </picture>
+          <PhotoFrame />
+          <p class="absolute top-4 right-4 flex items-center gap-2 bg-bg-primary/90 backdrop-blur-md px-3 py-2 shadow-soft text-[11px] leading-none font-medium text-text-primary font-sans">
+            <span class="border border-text-primary/70 px-1 py-0.5 font-semibold tracking-[0.1em]">AI</span>
+            <span>{d.aiLabel}</span>
+          </p>
         </div>
+
         <div>
-          <dl class="divide-y divide-text-primary/10 border-y border-text-primary/10">
+          <span class="label-dot" data-anim="fade">{typo(d.bandLabel)}</span>
+          <h2 id="vanoce-nadpis" class="mt-5" data-anim="up">{d.bandHeadingPre} <em>{d.bandHeadingEm}</em></h2>
+          <ul class="mt-10 flex flex-col" role="list">
             {d.rows.map((row) => (
-              <div class="grid sm:grid-cols-[12rem_1fr] gap-1 sm:gap-8 py-4 sm:py-5">
-                <dt class="body-lg font-medium text-text-primary">{typo(row.term)}</dt>
-                <dd class="body-lg text-text-secondary">{typo(row.text)}</dd>
-              </div>
+              <li class="border-t border-border py-5 md:py-6" data-anim="up">
+                <h3>{typo(row.term)}</h3>
+                <p class="mt-2 body-md text-text-secondary leading-relaxed max-w-xl font-sans">{typo(row.text)}</p>
+              </li>
             ))}
-          </dl>
-          <p class="mt-6 body-md text-text-secondary">{typo(d.thanks)}</p>
+          </ul>
+          <div class="border-t border-border"></div>
+          <div class="mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4" data-anim="up">
+            <p class="body-md text-text-secondary font-sans">{typo(d.thanks)}</p>
+            <Button href={d.productHref} variant="text" cta="vanoce-prsten" class="self-start sm:self-auto">{d.productLink}</Button>
+          </div>
         </div>
       </div>
     </div>

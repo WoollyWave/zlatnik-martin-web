@@ -524,5 +524,17 @@ do jednoho pracovního týdne, 23. 12. jen vyzvedávání zakázek, 24. 12. 2026
 s cookie lištou (0,6 s), na mobilu by zakrylo stránku hned po příchodu a house pravidlo automatické popupy
 zakazuje (vilim-ux § 9). Popup jen kdyby dílna byla úplně zavřená a nesměla přijmout poptávku.
 
+**20. 11. 2026 večer, Daniel:** zlatavý pás (`bg-gold-soft/45`, `section-md`) vybočoval z design systému: všechny
+sekce úvodu jsou `bg-bg-primary` + `border-b border-border` + `section-lg` a zlatá je jen akcent. Chyba byla, že jsem
+před změnou nezměřil ostatní sekce. Nově sekce se stejnou anatomií jako Služby a ceny (štítek, h2 s `em`, řádky
+`border-t` s h3 a popisem) a vlevo fotka 4:3 s `PhotoFrame`: skutečný prsten skladem/20 (Zlatý zásnubní prsten
+s briliantem, výřez beze změny pixelů, jen zmenšený) vložený do pozadí vygenerovaného ve Figmě (gpt-image-2.5-flare,
+varianta B: len, dárková krabička, chvojí, skořice). Adobe obecné generování ani generativní výplň v tomto prostředí
+nemá. Na fotce viditelný štítek „AI · Vygenerované pozadí · skutečný prsten“ (čl. 50 AI Act, kompozit s generovaným
+pozadím není výjimka; sharp metadata maže, proto viditelný štítek). Odkaz „Prsten z fotky je skladem“ pod seznamem,
+na fotce by na mobilu zakryl prsten. Zdroje (pozadí A–C, kompozity, `compose.py`) mimo repo v
+`~/weby/Zlatnik martin/Fotky-k-uprave/vanoce-2026/`, na webu `public/images/homepage--vanoce--prsten-darek{,@2x}.{avif,webp}`.
+
 **Úklid po 2. 1. 2027:** smazat `SEASON`, `seasonActive`, `SeasonNotice.astro` a jeho čtyři použití
-(pruh v `HomePage`, `RepairsPage`, `ContactPage`, `Footer`).
+(sekce v `HomePage`, `RepairsPage`, `ContactPage`, `Footer`) a obrázky `homepage--vanoce--prsten-darek*`.
+Zkontrolovat, jestli je prsten skladem/20 pořád skladem; když ne, odkaz z fotky vede na prodaný kus.

@@ -63,6 +63,10 @@ export const SEASON = {
       { term: '23. 12.', text: 'Jen vyzvedávání hotových zakázek.' },
       { term: '24. 12.–2. 1.', text: 'Dovolená, dílna je zavřená.' },
     ],
+    photoAlt: 'Zlatý zásnubní prsten s briliantem na lněném ubrusu vedle dárkové krabičky, chvojí a skořice',
+    aiLabel: 'Vygenerované pozadí · skutečný prsten',
+    productLink: 'Prsten z fotky je skladem',
+    productHref: '/sperky/zlaty-zasnubni-prsten-s-briliantem/',
     closureShort: '23. 12. jen vyzvedávání zakázek, 24. 12.–2. 1. dovolená.',
   },
   en: {
@@ -80,6 +84,10 @@ export const SEASON = {
       { term: '23 December', text: 'Collection of finished orders only.' },
       { term: '24 December – 2 January', text: 'Holiday, the workshop is closed.' },
     ],
+    photoAlt: 'Gold engagement ring with a brilliant on a linen cloth next to a gift box, fir sprigs and cinnamon',
+    aiLabel: 'Generated background · real ring',
+    productLink: 'The ring in the photo is in stock',
+    productHref: '/en/jewelry/gold-diamond-engagement-ring/',
     closureShort: '23 December collection only, closed 24 December – 2 January.',
   },
 } as const;
