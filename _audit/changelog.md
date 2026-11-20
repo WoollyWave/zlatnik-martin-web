@@ -555,7 +555,7 @@ Daniel vybral **B** na web, **A** jako druhou variantu na sítě a tisk.
   znak Š v kruhu; patička: nápis + podtitulek v HTML (`nav.brandLine`, přeloží se). Monogram pryč z Nav i Footer.
 - Pasti: globální `svg { height: auto; max-width: 100% }` a `a { color: inherit }` v `global.css` stojí mimo
   vrstvy Tailwindu a přebíjí utility na SVG i odkazu → rozměr a barvu nese obalový `span`, výšku dopočítá
-  `aspect-[w/h]` (inline style by blokovala CSP). Výchozí display na obalu neuvádět, přebil by `hidden`.
+  poměr stran viewBoxu třídou aspect (inline style by blokovala CSP). Výchozí display na obalu neuvádět, přebil by `hidden`.
 - Favikony: tmavý čtverec `#1E1B18`, Š v `#C6A85A` s plným briliantem (čitelné v 16 px); `favicon.svg`,
   `.ico` 16/32/48, PNG 48/96/192, `apple-touch-icon` 180; cache-buster `?v=3` v `Layout.astro`.
 - Poukaz (PDF) převezme logo v session voucherů.
