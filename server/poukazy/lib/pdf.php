@@ -52,8 +52,11 @@ function datum(\DateTimeInterface $d, string $jazyk): string
 /**
  * @param array{
  *   jazyk: 'cs'|'en', hodnota_kc: int, kod: string, platnost_do: \DateTimeInterface,
- *   pro?: string, od?: string, vzkaz?: string, objednavka: int, zkusebni?: bool
+ *   pro?: string, od?: string, vzkaz?: string, objednavka: int, zkusebni?: bool,
+ *   tisk?: bool, dilna?: bool
  * } $p
+ * tisk = varianta k vytištění a zalaminování v dílně: bílý podklad (málo inkoustu,
+ * čistě pod laminací), značky přehybu na okraji listu; přehnutá A4 = A5 do kapsy A5.
  */
 function poukaz_html(array $p): string
 {
@@ -100,6 +103,11 @@ function poukaz_html(array $p): string
     $kod = e($p['kod']);
     $platnost = e(datum($p['platnost_do'], $p['jazyk']));
     $obj = (int) $p['objednavka'];
+    $tisk = !empty($p['tisk']);
+    $telo = $tisk ? ' class="tisk"' : '';
+    $foto = $tisk ? 'obrazky/prsten-tisk.jpg' : 'obrazky/prsten.jpg';
+    $znacky = $tisk ? '<div class="znacka-prehybu vlevo"></div><div class="znacka-prehybu vpravo"></div>' : '';
+    $puvod = !empty($p['dilna']) ? $t['vystaveno_v_dilne'] : $t['objednavka'] . ' ' . $obj;
 
     return <<<HTML
 <!doctype html>
@@ -107,7 +115,8 @@ function poukaz_html(array $p): string
 <style>{$css}
 .hodnota { font-size: {$hodnotaPt}pt; }
 </style></head>
-<body>
+<body{$telo}>
+{$znacky}
 <div class="karta lic">
   <div class="lic-text">
     <div class="znacka">
@@ -123,7 +132,7 @@ function poukaz_html(array $p): string
       <td><p class="pole-stitek">{$t['plati_do']}</p><p class="pole-hodnota">{$platnost}</p></td>
     </tr></table>
   </div>
-  <div class="lic-foto"><img src="obrazky/prsten.jpg" alt=""></div>
+  <div class="lic-foto"><img src="{$foto}" alt=""></div>
   <div class="ramecek"></div>
   {$vodoznak}
 </div>
@@ -138,7 +147,7 @@ function poukaz_html(array $p): string
     <td><p class="pole-stitek">E-mail</p><p class="kontakt-hodnota">zlatnikmartin@email.cz</p></td>
     <td><p class="pole-stitek">{$t['dilna_adresa']}</p><p class="kontakt-hodnota">Pod Kesnerkou&nbsp;46, Praha&nbsp;5</p></td>
   </tr></table>
-  <p class="paticka">Martin Ševr · {$t['ico']} 87639114 · zlatnik-martin.cz · {$t['objednavka']} {$obj}</p>
+  <p class="paticka">Martin Ševr · {$t['ico']} 87639114 · zlatnik-martin.cz · {$puvod}</p>
   {$vodoznak}
 </div>
 </body></html>
@@ -192,7 +201,7 @@ function texty(string $jazyk): array
                 ['Show the voucher', 'Printed or on your phone. I deduct its value from the price.'],
             ],
             'telefon' => 'Phone', 'dilna_adresa' => 'Workshop',
-            'ico' => 'Company ID', 'objednavka' => 'Order',
+            'ico' => 'Company ID', 'objednavka' => 'Order', 'vystaveno_v_dilne' => 'Issued at the workshop',
         ];
     }
     return [
@@ -211,6 +220,6 @@ function texty(string $jazyk): array
             ['Ukažte poukaz', 'Vytištěný nebo v telefonu. Jeho hodnotu odečtu z ceny.'],
         ],
         'telefon' => 'Telefon', 'dilna_adresa' => 'Dílna',
-        'ico' => 'IČO', 'objednavka' => 'Objednávka',
+        'ico' => 'IČO', 'objednavka' => 'Objednávka', 'vystaveno_v_dilne' => 'Vystaveno v dílně',
     ];
 }

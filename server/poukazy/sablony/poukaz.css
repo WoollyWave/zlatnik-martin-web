@@ -63,3 +63,11 @@ p { margin: 0; }
 
 .vodoznak { position: absolute; left: 30mm; top: 45mm; font-family: 'GeneralSans'; font-weight: 500; font-size: 60pt; letter-spacing: 0.3em; text-transform: uppercase;
   color: #B64536; opacity: 0.12; transform: rotate(-12deg); }
+
+/* --- tisk v dílně: bílý podklad, šedý obrys, značky přehybu na okraji listu (mimo karty) --- */
+.tisk .karta { background: #FFFFFF; border-color: #CFC6B8; }
+.tisk .ramecek { border-color: #D9C48F; }
+.tisk .monogram { border-color: #CFC6B8; }
+.znacka-prehybu { position: absolute; top: 148.5mm; width: 5mm; border-top: 0.4pt solid #B8AFA2; }
+.znacka-prehybu.vlevo { left: 2mm; }
+.znacka-prehybu.vpravo { right: 2mm; }

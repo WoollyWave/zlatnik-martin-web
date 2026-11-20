@@ -1,0 +1,14 @@
+{
+  "_poznamka": "Jediný zdroj pravidel poukazů pro web (Astro import) i server (PHP). Hodnoty jsou ZÁSTUPNÉ do potvrzení Martinem (hodnoty, platnost, plátce DPH). Částky v Kč.",
+  "hodnoty": [1000, 2000, 3000, 5000],
+  "vychozi": 2000,
+  "vlastni": { "min": 500, "max": 20000, "krok": 100 },
+  "kusy_max": 4,
+  "celkem_max": 20000,
+  "platnost_mesicu": 12,
+  "prevod_lhuta_dnu": 7,
+  "vzkaz_max": 200,
+  "vzkaz_na_lic": 90,
+  "jmeno_venovani_max": 60,
+  "platce_dph": false
+}

@@ -1,0 +1,5 @@
+# Zavaděč není vstupní bod.
+<Files "_zavadec.php">
+  Require all denied
+</Files>
+Options -Indexes
