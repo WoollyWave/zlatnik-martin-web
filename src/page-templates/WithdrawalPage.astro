@@ -1,0 +1,120 @@
+---
+/**
+ * Online odstoupení od smlouvy (§ 1830a OZ, povinné od 1. 1. 2027): /odstoupeni-od-smlouvy/, /en/withdrawal/.
+ * Podle Spotartu (src/pages/odstoupeni-od-smlouvy/, worker/odstoupeni.js): pevné prohlášení, výrazné tlačítko,
+ * potvrzení s časem přijetí na stránce i e-mailem. Klíč UUID brání dvojímu odeslání.
+ */
+import Layout from '../layouts/Layout.astro';
+import { API } from '../data/poukazy';
+import { localizedPath, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const en = locale === 'en';
+const t = en
+  ? {
+      titulek: 'Withdrawal from the contract | Martin Ševr', popis: 'Online form for withdrawing from a gift voucher purchase.',
+      stitek: 'Legal information', nadpisPre: 'Withdrawal', nadpisEm: 'from the contract',
+      perex: 'You can withdraw from the purchase of a gift voucher within 14 days, if it has not been redeemed. Fill in the form and I will confirm receipt by email.',
+      jmeno: 'Full name', email: 'Email', cislo: 'Order or voucher number', cisloPriklad: 'e.g. 1001 or 1001-K4T8P2',
+      duvod: 'Reason', nepovinne: 'optional',
+      prohlaseni: 'I hereby withdraw from the contract for the purchase of the gift voucher stated above.',
+      odeslat: 'Withdraw from the contract', odesilam: 'Sending…',
+      hotovoNadpis: 'Withdrawal received', hotovoText: 'I received your withdrawal on', hotovoText2: 'A confirmation is on its way to your email. I will refund the payment within 14 days.',
+      chyba: 'The form could not be sent. Please try again, or write to zlatnikmartin@email.cz.',
+      chybaPole: 'Please fill in your name, email and the order or voucher number.',
+      podminky: 'Terms and conditions',
+    }
+  : {
+      titulek: 'Odstoupení od smlouvy | Martin Ševr', popis: 'Online formulář pro odstoupení od koupě dárkového poukazu.',
+      stitek: 'Právní informace', nadpisPre: 'Odstoupení', nadpisEm: 'od smlouvy',
+      perex: 'Od koupě dárkového poukazu můžete odstoupit do 14 dnů, pokud nebyl uplatněn. Vyplňte formulář a přijetí vám potvrdím e-mailem.',
+      jmeno: 'Jméno a příjmení', email: 'E-mail', cislo: 'Číslo objednávky nebo poukazu', cisloPriklad: 'např. 1001 nebo 1001-K4T8P2',
+      duvod: 'Důvod', nepovinne: 'nepovinné',
+      prohlaseni: 'Oznamuji, že odstupuji od smlouvy o koupi dárkového poukazu uvedeného výše.',
+      odeslat: 'Odstoupit od smlouvy', odesilam: 'Odesílám…',
+      hotovoNadpis: 'Odstoupení jsem přijal', hotovoText: 'Vaše odstoupení jsem přijal', hotovoText2: 'Potvrzení vám odešlo e-mailem. Peníze vrátím do 14 dnů.',
+      chyba: 'Formulář se nepodařilo odeslat. Zkuste to prosím znovu, nebo napište na zlatnikmartin@email.cz.',
+      chybaPole: 'Vyplňte prosím jméno, e-mail a číslo objednávky nebo poukazu.',
+      podminky: 'Obchodní podmínky',
+    };
+const pole = 'ph-no-capture w-full px-4 py-3 bg-white border border-border rounded-[2px] text-text-primary body-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:border-gold-deep';
+const stitekPole = 'block body-md font-medium text-text-primary mb-2';
+---
+<Layout locale={locale} title={t.titulek} description={t.popis} navOverlay noindex noAnimations>
+  <section class="relative bg-bg-primary border-b border-border section-hero overflow-hidden">
+    <div class="radial-overlay"></div>
+    <div class="relative max-w-[1400px] mx-auto px-6 sm:px-8 lg:px-14">
+      <div class="max-w-3xl">
+        <span class="label-dot">{t.stitek}</span>
+        <h1 class="mt-6">{t.nadpisPre} <em>{t.nadpisEm}</em></h1>
+        <p class="mt-6 text-text-secondary body-lg max-w-xl">{t.perex}</p>
+      </div>
+
+      <form method="post" action={API.odstoupeni} class="mt-12 max-w-xl flex flex-col gap-5" data-odstoupeni novalidate
+        data-locale={locale} data-odesilam={t.odesilam} data-chyba={t.chyba} data-chyba-pole={t.chybaPole}>
+        <input type="hidden" name="jazyk" value={locale} />
+        <input type="hidden" name="klic" value="" data-klic />
+        <div class="absolute left-[-9999px]" aria-hidden="true"><label>Web<input type="text" name="web" tabindex="-1" autocomplete="off" /></label></div>
+        <div><label for="o-jmeno" class={stitekPole}>{t.jmeno}</label><input id="o-jmeno" name="jmeno" required maxlength="150" autocomplete="name" class={pole} /></div>
+        <div><label for="o-email" class={stitekPole}>{t.email}</label><input id="o-email" name="email" type="email" required maxlength="254" autocomplete="email" class={pole} /></div>
+        <div><label for="o-cislo" class={stitekPole}>{t.cislo}</label><input id="o-cislo" name="cislo" required maxlength="200" class={pole} placeholder={t.cisloPriklad} /></div>
+        <div><label for="o-duvod" class={stitekPole}>{t.duvod} <span class="font-normal text-[13px] text-text-secondary">({t.nepovinne})</span></label><textarea id="o-duvod" name="duvod" rows="3" maxlength="2000" class={pole}></textarea></div>
+        <p class="body-md text-text-primary border-t border-border pt-5">{t.prohlaseni}</p>
+        <p class="text-[14px] text-error" role="alert" hidden data-chyba></p>
+        <div>
+          <button type="submit" class="inline-flex items-center justify-center h-12 px-8 bg-text-primary btn-text-light rounded-full font-sans font-medium text-[0.8125rem] uppercase tracking-[0.2em] shadow-md hover:bg-gold-deep transition-colors duration-300 disabled:opacity-60" data-odeslat>{t.odeslat}</button>
+        </div>
+        <p class="text-[14px]"><a href={localizedPath('terms', locale)} class="text-gold-deep underline underline-offset-4">{t.podminky}</a></p>
+      </form>
+
+      <div class="mt-12 max-w-xl" data-hotovo hidden role="status">
+        <h2>{t.hotovoNadpis}</h2>
+        <p class="mt-4 body-lg text-text-secondary"><span>{t.hotovoText}</span> <strong data-cas class="text-text-primary"></strong>. {t.hotovoText2}</p>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-odstoupeni]');
+  if (form) {
+    const klic = form.querySelector<HTMLInputElement>('[data-klic]')!;
+    klic.value = crypto.randomUUID();
+    const chyba = form.querySelector<HTMLElement>('[data-chyba]')!;
+    const tl = form.querySelector<HTMLButtonElement>('[data-odeslat]')!;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      chyba.hidden = true;
+      const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
+      if (!d.jmeno?.trim() || !/^[^@\s]+@[^@\s.]+(\.[^@\s.]+)+$/.test(d.email?.trim() ?? '') || !d.cislo?.trim()) {
+        chyba.textContent = form.dataset.chybaPole ?? '';
+        chyba.hidden = false;
+        return;
+      }
+      const puvodni = tl.textContent;
+      tl.disabled = true;
+      tl.textContent = form.dataset.odesilam ?? '';
+      try {
+        const r = await fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(d) });
+        const j = await r.json().catch(() => null);
+        if (r.ok && j?.stav === 'ok') {
+          const kdy = new Date(j.prijato ?? Date.now());
+          document.querySelector<HTMLElement>('[data-cas]')!.textContent = kdy.toLocaleString(form.dataset.locale === 'en' ? 'en-GB' : 'cs-CZ', { dateStyle: 'long', timeStyle: 'short' });
+          form.hidden = true;
+          document.querySelector<HTMLElement>('[data-hotovo]')!.hidden = false;
+          return;
+        }
+        chyba.textContent = j?.zprava ?? form.dataset.chyba ?? '';
+        chyba.hidden = false;
+      } catch {
+        chyba.textContent = form.dataset.chyba ?? '';
+        chyba.hidden = false;
+      }
+      tl.disabled = false;
+      tl.textContent = puvodni;
+    });
+  }
+</script>

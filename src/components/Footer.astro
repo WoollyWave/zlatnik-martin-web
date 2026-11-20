@@ -147,6 +147,7 @@ const navHeading = locale === 'en' ? 'Navigation' : 'Navigace';
             <a href={localizedPath('portfolio', locale)} class="body-md text-text-primary font-sans hover:text-gold-deep transition-colors">{t('nav.portfolio')}</a>
             <a href={localizedPath('about', locale)} class="body-md text-text-primary font-sans hover:text-gold-deep transition-colors">{t('nav.about')}</a>
             <a href={localizedPath('contact', locale)} class="body-md text-text-primary font-sans hover:text-gold-deep transition-colors">{t('nav.contact')}</a>
+            <a href={localizedPath('vouchers', locale)} class="body-md text-text-primary font-sans hover:text-gold-deep transition-colors">{locale === 'en' ? 'Gift vouchers' : 'Dárkové poukazy'}</a>
           </div>
         </div>
 
@@ -172,6 +173,7 @@ const navHeading = locale === 'en' ? 'Navigation' : 'Navigace';
           <a href={localizedPath('privacy', locale)} class="text-[clamp(0.6875rem,0.6rem+0.15vw,0.8125rem)] uppercase tracking-[0.2em] text-text-muted hover:text-gold-deep transition-colors font-sans">
             {t('footer.privacy')}
           </a>
+          <a href={localizedPath('terms', locale)} class="text-[clamp(0.6875rem,0.6rem+0.15vw,0.8125rem)] uppercase tracking-[0.2em] text-text-muted hover:text-gold-deep transition-colors font-sans">{locale === 'en' ? 'Terms' : 'Obchodní podmínky'}</a>
           <!-- Odvolání souhlasu musí jít stejně snadno jako udělení (čl. 7 odst. 3 GDPR):
                tlačítko otevře lištu souhlasu znovu (CookieBanner.astro). -->
           <button type="button" data-cookie-settings class="text-[clamp(0.6875rem,0.6rem+0.15vw,0.8125rem)] uppercase tracking-[0.2em] text-text-muted hover:text-gold-deep transition-colors font-sans cursor-pointer">

@@ -107,11 +107,17 @@ function api_objednavka(): never
     uklid();
 
     $t = podpis('stav', (string) $cislo);
+    $kam = ($j === 'en' ? '/en/gift-vouchers/payment/' : '/poukazy/platba/') . '?c=' . $cislo . '&t=' . $t;
+    if (!chce_json()) {
+        hlavicky();
+        header('Location: ' . $kam, true, 303);
+        exit;
+    }
     json_out([
         'stav' => 'ok',
         'cislo' => $cislo,
         'token' => $t,
-        'presmerovani' => ($j === 'en' ? '/en/gift-vouchers/payment/' : '/poukazy/platba/') . '?c=' . $cislo . '&t=' . $t,
+        'presmerovani' => $kam,
     ]);
 }
 

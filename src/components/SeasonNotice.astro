@@ -74,6 +74,9 @@ const show = seasonActive();
             <p class="body-md text-text-secondary font-sans">{typo(d.thanks)}</p>
             <Button href={d.productHref} variant="text" cta="vanoce-prsten" class="self-start sm:self-auto">{d.productLink}</Button>
           </div>
+          <div class="mt-8" data-anim="up">
+            <Button href={locale === 'en' ? '/en/gift-vouchers/' : '/poukazy/'} variant="primary" cta="vanoce-poukaz">{locale === 'en' ? 'Give a gift voucher' : 'Darovat poukaz'}</Button>
+          </div>
         </div>
       </div>
     </div>

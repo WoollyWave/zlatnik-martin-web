@@ -36,3 +36,29 @@ bez platební brány (převod s QR platbou), karta (Stripe nebo Comgate, Daniel:
 
 1. Průzkum Spotartu (průběh, texty, PDF, právo) → 2. návrh PDF ke schválení → 3. stránky →
 4. backend a e-maily → 5. vydání po zaplacení → 6. podmínky, test nákupu, nasazení.
+
+## Stav 21. 11. 2026 (větev `obsah/poukazy-2026-11`)
+
+Hotové a ověřené lokálně (`php -S` nad `dist/`, pošta do souborů): výběr hodnoty s živým náhledem, objednávka
+(věnování, doručení e-mailem nebo vyzvednutí v dílně, údaje, souhlas), platba s QR (SPAYD ověřen čtečkou), e-mail
+s platebními údaji a QR, e-mail Martinovi, správa (heslo, přehled, „Platba připsána, vydat poukaz“, tisk k zalaminování,
+předání, uplatnění, zrušení, prodej v dílně, ověření čísla), e-mail s PDF poukazy, stažení podle kódu, online odstoupení,
+obchodní podmínky, zásady 2.7, CZ i EN. Dvojí vydání ani dvojí uplatnění neprojde.
+
+Daniel 21. 11. 2026: tištěné poukazy k zalaminování a vyzvednutí v dílně → tisková varianta PDF (bílý podklad, značky
+přehybu, A4 → A5 do laminovací kapsy A5), volba doručení „vyzvednutí v dílně“ a prodej v dílně ve správě (jedinečné
+číslo v téže databázi).
+
+## Před spuštěním
+
+1. Martin: číslo účtu a banka (IBAN do `config.php`), hodnoty, platnost, plátce DPH, zda se nevyčerpaný zůstatek
+   vrací (VOP bod 5 teď: „rozdíl se nevyplácí“). Hodnoty do `server/poukazy/nastaveni.json`.
+2. Server: `~/domains/zlatnik-martin.cz/poukazy/` = obsah `server/poukazy/` bez `data/`, `composer install --no-dev`
+   (composer na serveru je), `config.php` 0600 podle `config.example.php` (tajemství, heslo správy, e-maily).
+3. Doručitelnost: zkušební objednávka na skutečnou schránku, v hlavičkách ověřit SPF/DKIM/DMARC. Bez DKIM a
+   zarovnání From přepnout na SMTP schránky na doméně (PHPMailer) nebo nastavit `obalka`. Adresa `poukazy@` musí
+   existovat (schránka nebo přesměrování).
+4. Logo: vyměnit monogram v `lib/pdf.php` (`.znacka`) a `src/components/VoucherPreview.astro` (`[data-znacka]`)
+   za schválené nové logo.
+5. `zkusebni => true` (vodoznak VZOR) do prvního ostrého testu, pak `false`. Datum účinnosti VOP v `TermsPage.astro`.
+6. Záloha `data/poukazy.sqlite` (kopie souboru, např. denně cronem do `~/zalohy/`).

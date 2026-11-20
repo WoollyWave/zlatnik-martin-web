@@ -43,6 +43,11 @@ export const PATH_MAP: Record<string, { cs: string; en: string }> = {
   about: { cs: '/o-dilne/', en: '/en/about/' },
   contact: { cs: '/kontakt/', en: '/en/contact/' },
   privacy: { cs: '/ochrana-osobnich-udaju/', en: '/en/privacy/' },
+  vouchers: { cs: '/poukazy/', en: '/en/gift-vouchers/' },
+  voucherOrder: { cs: '/poukazy/objednavka/', en: '/en/gift-vouchers/order/' },
+  voucherPayment: { cs: '/poukazy/platba/', en: '/en/gift-vouchers/payment/' },
+  terms: { cs: '/obchodni-podminky/', en: '/en/terms/' },
+  withdrawal: { cs: '/odstoupeni-od-smlouvy/', en: '/en/withdrawal/' },
 };
 
 /** Vrací URL pro top-level routu v daném jazyce. */

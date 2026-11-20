@@ -538,3 +538,27 @@ na fotce by na mobilu zakryl prsten. Zdroje (pozadí A–C, kompozity, `compose.
 **Úklid po 2. 1. 2027:** smazat `SEASON`, `seasonActive`, `SeasonNotice.astro` a jeho čtyři použití
 (sekce v `HomePage`, `RepairsPage`, `ContactPage`, `Footer`) a obrázky `homepage--vanoce--prsten-darek*`.
 Zkontrolovat, jestli je prsten skladem/20 pořád skladem; když ne, odkaz z fotky vede na prodaný kus.
+
+---
+
+## 21. 11. 2026: dárkové poukazy (nenasazeno, větev `obsah/poukazy-2026-11`)
+
+Daniel 20. 11. 2026: prodej poukazů jako na Spotartu a Talismanu, bez brány (převod s QR), karta později.
+Plán, architektura a kroky před spuštěním v `_audit/poukazy-plan-2026-11-20.md`.
+
+- **Backend PHP** (`server/poukazy/`, na serveru mimo `public_html`): SQLite, objednávka s cenou počítanou serverem,
+  QR platba SPAYD (php-qrcode 6.0.1), PDF poukazu Dompdf 3.1.6 (webová písma převedená na TTF), e-maily přes `mail()`,
+  stavový automat a podmíněné přepnutí podle Spotartu (dvojí vydání neprojde), podepsané odkazy HMAC, limity pod
+  `flock`, emoji pryč (písmo je nemá). Veřejné vstupy `public/api/poukazy/*.php`, zavaděč nepřístupný.
+- **Správa** `/api/poukazy/sprava.php`: heslo (hash v `config.php`), CSRF, změny jen POSTem (skenery pošty klikají
+  na GET). Vydání po platbě, tisk k zalaminování, předání, uplatnění, zrušení, prodej v dílně, ověření čísla.
+- **Stránky** CZ/EN: `/poukazy/` + `/en/gift-vouchers/` (výběr, živý náhled), `.../objednavka|order/`,
+  `.../platba|payment/`, `/obchodni-podminky/` + `/en/terms/`, `/odstoupeni-od-smlouvy/` + `/en/withdrawal/`
+  (§ 1830a od 1. 1. 2027). Páry v `PATH_MAP`, poukazy a VOP v sitemapě, objednávka a platba noindex.
+- Patička: odkaz na poukazy a obchodní podmínky. Vánoční sekce: tlačítko „Darovat poukaz“. Zásady bod 2.7.
+- Tisková varianta PDF (Daniel 21. 11.): bílý podklad, značky přehybu, A4 → A5 do kapsy A5.
+
+**Ověřeno lokálně:** celý nákup v prohlížeči (vlastní částka, 2 kusy, věnování s emoji, vyzvednutí), QR přečten
+zpět, e-maily rozebrané (multipart, QR inline, 2 PDF přílohy), vydání a opakované vydání, stažení a 404, uplatnění
+a opakované uplatnění, prodej v dílně, EN, mobil 375 px. `pnpm typecheck` 0/0/0, build bez chyb.
+**Neověřeno:** doručitelnost z Hostingeru (SPF/DKIM), běh na produkčním PHP.

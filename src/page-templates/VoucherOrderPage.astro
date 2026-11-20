@@ -1,0 +1,341 @@
+---
+/**
+ * /poukazy/objednavka/ a /en/gift-vouchers/order/: hodnota a počet, věnování, doručení, údaje, souhlas.
+ * Odeslání JSONem na /api/poukazy/objednavka.php (cenu počítá server), pak přesměrování na stránku
+ * platby. Bez JavaScriptu formulář odejde klasicky a server přesměruje sám (303).
+ * Průběh a pole podle Spotartu (src/pages/kosik.astro, worker/objednavka.js).
+ */
+import Layout from '../layouts/Layout.astro';
+import VoucherPreview from '../components/VoucherPreview.astro';
+import { POUKAZY, TEXTY, API, kc } from '../data/poukazy';
+import { localizedPath, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = TEXTY[locale].objednavka;
+const tv = TEXTY[locale].vyber;
+const vyberHref = localizedPath('vouchers', locale);
+const podminkyHref = localizedPath('terms', locale);
+const zasadyHref = localizedPath('privacy', locale);
+const pole = 'ph-no-capture w-full px-4 py-3 bg-white border border-border rounded-[2px] text-text-primary body-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:border-gold-deep aria-[invalid=true]:border-error transition-colors duration-200';
+const stitekPole = 'block body-md font-medium text-text-primary mb-2';
+const chyba = 'mt-2 text-[13px] text-error';
+const { min, max, krok } = POUKAZY.vlastni;
+---
+<Layout locale={locale} title={t.titulek} description={t.popis} navOverlay noindex>
+  <!-- overflow-clip místo hidden: hidden by vypnulo lepivý souhrn (sticky) -->
+  <section class="relative bg-bg-primary border-b border-border overflow-clip section-hero">
+    <div class="radial-overlay"></div>
+    <div class="relative max-w-[1400px] mx-auto px-6 sm:px-8 lg:px-14">
+      <div class="max-w-3xl" data-anim="up">
+        <span class="label-dot">{t.stitek}</span>
+        <h1 class="mt-6">{t.nadpisPre} <em>{t.nadpisEm}</em></h1>
+        <p class="subtitle mt-6 text-text-secondary max-w-xl">{t.perex}</p>
+      </div>
+
+      <div class="mt-12 grid lg:grid-cols-[1.1fr_0.9fr] gap-12 lg:gap-20 items-start">
+        <form method="post" action={API.objednavka} class="flex flex-col gap-10" data-objednavka novalidate
+          data-locale={locale} data-min={min} data-max={max} data-krok={krok} data-kusy-max={POUKAZY.kusy_max}
+          data-celkem-max={POUKAZY.celkem_max} data-odesilam={t.odesilam} data-chyba={t.chybaObecna} data-chyba-sit={t.chybaSit}
+          data-odeslat-cs={locale}>
+          <input type="hidden" name="jazyk" value={locale} />
+          <div class="absolute left-[-9999px]" aria-hidden="true">
+            <label>{t.honeypot}<input type="text" name="web" tabindex="-1" autocomplete="off" /></label>
+          </div>
+
+          <!-- Poukaz: hodnota a počet -->
+          <fieldset>
+            <legend class="font-serif text-[clamp(1.25rem,1.1rem+0.5vw,1.5rem)] mb-5">{t.poukaz}</legend>
+            <div class="flex flex-wrap gap-3" role="radiogroup" aria-label={tv.hodnota}>
+              {POUKAZY.hodnoty.map((h) => (
+                <label class="volba">
+                  <input type="radio" name="hodnota" value={h} checked={h === POUKAZY.vychozi} class="sr-only" />
+                  <span>{kc(h, locale)}</span>
+                </label>
+              ))}
+              <label class="volba" data-vlastni-volba hidden>
+                <input type="radio" name="hodnota" value="vlastni" class="sr-only" />
+                <span>{tv.vlastni}</span>
+              </label>
+            </div>
+            <div class="mt-5 max-w-xs" data-vlastni-pole hidden>
+              <label for="castka" class={stitekPole}>{tv.vlastni}</label>
+              <input id="castka" type="number" inputmode="numeric" min={min} max={max} step={krok} class={pole}
+                aria-describedby="castka-napoveda" />
+              <p id="castka-napoveda" class="mt-2 text-[13px] text-text-secondary">{tv.vlastniPopis(kc(min, locale), kc(max, locale))}</p>
+            </div>
+            <p class={chyba} id="chyba-hodnota" hidden role="alert">{tv.castkaChyba(kc(min, locale), kc(max, locale))}</p>
+
+            <div class="mt-6">
+              <span class={stitekPole} id="pocet-stitek">{t.pocet}</span>
+              <div class="inline-flex items-center border border-border rounded-full bg-white" role="group" aria-labelledby="pocet-stitek">
+                <button type="button" class="w-11 h-11 rounded-full text-[20px] leading-none hover:text-gold-deep disabled:opacity-40" data-ubrat aria-label={t.ubrat}>−</button>
+                <input type="number" name="kusu" value="1" min="1" max={POUKAZY.kusy_max} aria-label={t.pocet}
+                  class="w-12 text-center body-md font-medium bg-transparent border-0 focus-visible:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none" data-kusu />
+                <button type="button" class="w-11 h-11 rounded-full text-[20px] leading-none hover:text-gold-deep disabled:opacity-40" data-pridat aria-label={t.pridat}>+</button>
+              </div>
+              <p class={chyba} id="chyba-kusu" hidden role="alert"></p>
+            </div>
+          </fieldset>
+
+          <!-- Věnování -->
+          <fieldset class="border-t border-border pt-8">
+            <legend class="font-serif text-[clamp(1.25rem,1.1rem+0.5vw,1.5rem)] mb-5 float-left w-full">{t.venovani} <span class="font-sans text-[13px] text-text-secondary">({t.nepovinne})</span></legend>
+            <div class="clear-both grid sm:grid-cols-2 gap-5">
+              <div>
+                <label for="pro" class={stitekPole}>{t.pro}</label>
+                <input id="pro" name="pro" maxlength={POUKAZY.jmeno_venovani_max} autocomplete="off" class={pole} placeholder={t.proPriklad} data-venovani />
+              </div>
+              <div>
+                <label for="od" class={stitekPole}>{t.od}</label>
+                <input id="od" name="od" maxlength={POUKAZY.jmeno_venovani_max} autocomplete="name" class={pole} placeholder={t.odPriklad} data-venovani />
+              </div>
+            </div>
+            <div class="mt-5">
+              <label for="vzkaz" class={stitekPole}>{t.vzkaz}</label>
+              <textarea id="vzkaz" name="vzkaz" rows="3" maxlength={POUKAZY.vzkaz_max} class={`${pole} resize-y`} placeholder={t.vzkazPriklad}
+                aria-describedby="vzkaz-zbyva vzkaz-pozn" data-venovani data-max={POUKAZY.vzkaz_max}></textarea>
+              <p class="mt-2 flex justify-between gap-4 text-[13px] text-text-secondary">
+                <span id="vzkaz-pozn">{t.nahledPozn}</span>
+                <span id="vzkaz-zbyva" class="shrink-0" aria-live="polite" data-zbyva data-sablona={t.zbyva(999)}>{t.zbyva(POUKAZY.vzkaz_max)}</span>
+              </p>
+              <p class={chyba} id="chyba-vzkaz" hidden role="alert"></p>
+            </div>
+          </fieldset>
+
+          <!-- Doručení -->
+          <fieldset class="border-t border-border pt-8">
+            <legend class="font-serif text-[clamp(1.25rem,1.1rem+0.5vw,1.5rem)] mb-5">{t.doruceni}</legend>
+            <div class="flex flex-col gap-3">
+              <label class="moznost">
+                <input type="radio" name="doruceni" value="email" checked />
+                <span><span class="block body-md font-medium text-text-primary">{t.doruceniEmail}</span><span class="block text-[14px] text-text-secondary mt-1">{t.doruceniEmailPozn}</span></span>
+              </label>
+              <label class="moznost">
+                <input type="radio" name="doruceni" value="vyzvednuti" />
+                <span><span class="block body-md font-medium text-text-primary">{t.doruceniVyzvednuti}</span><span class="block text-[14px] text-text-secondary mt-1">{t.doruceniVyzvednutiPozn}</span></span>
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- Údaje -->
+          <fieldset class="border-t border-border pt-8">
+            <legend class="font-serif text-[clamp(1.25rem,1.1rem+0.5vw,1.5rem)] mb-5">{t.udaje}</legend>
+            <div class="flex flex-col gap-5">
+              <div>
+                <label for="jmeno" class={stitekPole}>{t.jmeno}</label>
+                <input id="jmeno" name="jmeno" required maxlength="120" autocomplete="name" class={pole} aria-describedby="chyba-jmeno" />
+                <p class={chyba} id="chyba-jmeno" hidden role="alert">{t.jmenoChyba}</p>
+              </div>
+              <div>
+                <label for="email" class={stitekPole}>{t.email}</label>
+                <input id="email" name="email" type="email" required maxlength="200" autocomplete="email" class={pole} aria-describedby="email-napoveda chyba-email" />
+                <p id="email-napoveda" class="mt-2 text-[13px] text-text-secondary">{t.emailNapoveda}</p>
+                <p class={chyba} id="chyba-email" hidden role="alert">{t.emailChyba}</p>
+              </div>
+              <div>
+                <label for="telefon" class={stitekPole}>{t.telefon} <span class="font-normal text-[13px] text-text-secondary">({t.telefonNepovinny})</span></label>
+                <input id="telefon" name="telefon" type="tel" maxlength="40" autocomplete="tel" class={pole} placeholder="+420 …" aria-describedby="telefon-napoveda chyba-telefon" />
+                <p id="telefon-napoveda" class="mt-2 text-[13px] text-text-secondary">{t.telefonNapoveda}</p>
+                <p class={chyba} id="chyba-telefon" hidden role="alert">{t.telefonChyba}</p>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Platba, souhlas, odeslání -->
+          <div class="border-t border-border pt-8">
+            <p class="font-serif text-[clamp(1.25rem,1.1rem+0.5vw,1.5rem)] mb-3">{t.platba}</p>
+            <p class="body-md text-text-primary font-medium">{t.platbaPrevod}</p>
+            <p class="mt-1 text-[14px] text-text-secondary">{t.platbaPozn(POUKAZY.prevod_lhuta_dnu)}</p>
+
+            <label class="mt-6 flex items-start gap-3 body-md text-text-primary cursor-pointer">
+              <input type="checkbox" name="souhlas" value="1" required class="mt-1 w-5 h-5 shrink-0 accent-[#7B6529]" aria-describedby="chyba-souhlas" />
+              <span>{t.souhlas1}<a href={podminkyHref} target="_blank" class="text-gold-deep underline underline-offset-4">{t.souhlasOdkaz}</a>{t.souhlas2}</span>
+            </label>
+            <p class={chyba} id="chyba-souhlas" hidden role="alert">{t.souhlasChyba}</p>
+            <p class="mt-4 text-[14px] text-text-secondary leading-relaxed">{t.zasady1}<a href={zasadyHref} class="text-gold-deep underline underline-offset-4">{t.zasadyOdkaz}</a>{t.zasady2}</p>
+
+            <p class="mt-6 text-[14px] text-error" role="alert" hidden data-chyba-obecna></p>
+            <button type="submit" data-cta="poukaz-objednat"
+              class="mt-6 inline-flex items-center justify-center gap-3 h-12 px-8 bg-text-primary btn-text-light rounded-full font-sans font-medium text-[clamp(0.6875rem,0.6rem+0.15vw,0.8125rem)] uppercase tracking-[0.2em] shadow-md hover:bg-gold-deep transition-colors duration-300 disabled:opacity-60 disabled:cursor-wait"
+              data-odeslat data-sablona={t.odeslat('{castka}')}>{t.odeslat(kc(POUKAZY.vychozi, locale))}</button>
+          </div>
+        </form>
+
+        <!-- Náhled a shrnutí -->
+        <aside class="lg:sticky lg:top-28 order-first lg:order-none" aria-label={t.shrnuti}>
+          <VoucherPreview locale={locale} hodnota={POUKAZY.vychozi} />
+          <dl class="mt-8 flex flex-col">
+            <div class="flex justify-between gap-4 border-t border-border py-4">
+              <dt class="body-md text-text-secondary">{t.poukaz}</dt>
+              <dd class="body-md font-medium text-text-primary" data-shrnuti-poukaz>1 × {kc(POUKAZY.vychozi, locale)}</dd>
+            </div>
+            <div class="flex justify-between gap-4 border-t border-border py-4">
+              <dt class="body-md text-text-secondary">{t.doruceniCena}</dt>
+              <dd class="body-md text-text-primary">{t.zdarma}</dd>
+            </div>
+            <div class="flex justify-between gap-4 border-t border-b border-border py-4">
+              <dt class="body-md font-medium text-text-primary">{t.celkem}</dt>
+              <dd class="font-serif text-[1.5rem] leading-none text-text-primary" data-shrnuti-celkem>{kc(POUKAZY.vychozi, locale)}</dd>
+            </div>
+          </dl>
+          <p class="mt-4 text-[13px]"><a href={vyberHref} class="text-gold-deep underline underline-offset-4">{t.zmenit}</a></p>
+        </aside>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .volba { cursor: pointer; }
+  .volba span {
+    display: inline-flex; align-items: center; height: 2.75rem; padding: 0 1.25rem; border-radius: 9999px;
+    border: 1px solid var(--color-border); background: rgba(255, 255, 255, 0.8); color: var(--color-text-primary);
+    font-size: 0.9375rem; font-weight: 500; transition: background-color .2s, color .2s, border-color .2s;
+  }
+  .volba:hover span { border-color: color-mix(in oklab, var(--color-gold-deep) 60%, transparent); }
+  .volba input:checked + span { background: var(--color-text-primary); border-color: var(--color-text-primary); color: #FAFBF8; }
+  .volba input:focus-visible + span { outline: 2px solid var(--color-gold-deep); outline-offset: 2px; }
+  .moznost { display: flex; gap: 0.875rem; align-items: flex-start; padding: 1rem 1.125rem; border: 1px solid var(--color-border); background: #fff; cursor: pointer; transition: border-color .2s; }
+  .moznost:has(input:checked) { border-color: var(--color-gold-deep); }
+  .moznost input { margin-top: 0.3rem; width: 1.125rem; height: 1.125rem; accent-color: #7B6529; flex-shrink: 0; }
+</style>
+
+<script>
+  import { kcText, bezEmoji } from '../scripts/poukazy';
+
+  const form = document.querySelector<HTMLFormElement>('[data-objednavka]');
+  if (form) {
+    const locale = form.dataset.locale === 'en' ? 'en' : 'cs';
+    const min = Number(form.dataset.min), max = Number(form.dataset.max), krok = Number(form.dataset.krok);
+    const kusyMax = Number(form.dataset.kusyMax), celkemMax = Number(form.dataset.celkemMax);
+    const $ = <T extends Element>(s: string) => form.querySelector<T>(s) ?? document.querySelector<T>(s);
+    const castkaVstup = $<HTMLInputElement>('#castka');
+    const kusuVstup = $<HTMLInputElement>('[data-kusu]');
+    const odeslat = $<HTMLButtonElement>('[data-odeslat]');
+    const obecna = $<HTMLElement>('[data-chyba-obecna]');
+    const nahledHodnota = document.querySelector<HTMLElement>('[data-nahled-hodnota]');
+    const nahledVenovani = document.querySelector<HTMLElement>('[data-nahled-venovani]');
+    const nahledVzkaz = document.querySelector<HTMLElement>('[data-nahled-vzkaz]');
+    const tPro = locale === 'en' ? 'For' : 'Pro', tOd = locale === 'en' ? 'from' : 'od';
+    $<HTMLElement>('[data-vlastni-volba]')?.removeAttribute('hidden');
+
+    // Hodnota z ?hodnota= (z první stránky): pevná, nebo vlastní v mezích.
+    const zUrl = Number(new URLSearchParams(location.search).get('hodnota'));
+    const platna = (n: number) => Number.isInteger(n) && n >= min && n <= max && n % krok === 0;
+    if (zUrl > 0) {
+      const pevna = form.querySelector<HTMLInputElement>(`input[name="hodnota"][value="${zUrl}"]`);
+      if (pevna) pevna.checked = true;
+      else if (platna(zUrl)) {
+        form.querySelector<HTMLInputElement>('input[name="hodnota"][value="vlastni"]')!.checked = true;
+        if (castkaVstup) castkaVstup.value = String(zUrl);
+      }
+    }
+
+    const hodnota = (): number => {
+      const v = form.querySelector<HTMLInputElement>('input[name="hodnota"]:checked')?.value ?? '';
+      return v === 'vlastni' ? Number(castkaVstup?.value) : Number(v);
+    };
+    const kusu = () => Math.min(kusyMax, Math.max(1, Math.round(Number(kusuVstup?.value) || 1)));
+
+    const obnov = () => {
+      const vlastni = form.querySelector<HTMLInputElement>('input[name="hodnota"]:checked')?.value === 'vlastni';
+      $<HTMLElement>('[data-vlastni-pole]')?.toggleAttribute('hidden', !vlastni);
+      const h = hodnota(), k = kusu();
+      if (kusuVstup) kusuVstup.value = String(k);
+      $<HTMLButtonElement>('[data-ubrat]')!.disabled = k <= 1;
+      $<HTMLButtonElement>('[data-pridat]')!.disabled = k >= kusyMax || (h > 0 && (k + 1) * h > celkemMax);
+      if (h > 0) {
+        if (nahledHodnota) nahledHodnota.textContent = kcText(h, locale);
+        $<HTMLElement>('[data-shrnuti-poukaz]')!.textContent = `${k} × ${kcText(h, locale)}`;
+        $<HTMLElement>('[data-shrnuti-celkem]')!.textContent = kcText(h * k, locale);
+        if (odeslat) odeslat.textContent = (odeslat.dataset.sablona ?? '').replace('{castka}', kcText(h * k, locale));
+      }
+      const pro = bezEmoji(($<HTMLInputElement>('#pro')?.value ?? '').trim());
+      const od = bezEmoji(($<HTMLInputElement>('#od')?.value ?? '').trim());
+      const vzkaz = bezEmoji(($<HTMLTextAreaElement>('#vzkaz')?.value ?? '').trim());
+      const casti = [pro && `${tPro} ${pro}`, od && `${tOd} ${od}`].filter(Boolean);
+      if (nahledVenovani) { nahledVenovani.textContent = casti.join(' · '); nahledVenovani.hidden = casti.length === 0; }
+      if (nahledVzkaz) { nahledVzkaz.textContent = vzkaz; nahledVzkaz.hidden = vzkaz === '' ; }
+      const zbyva = $<HTMLElement>('[data-zbyva]');
+      const vz = $<HTMLTextAreaElement>('#vzkaz');
+      if (zbyva && vz) zbyva.textContent = (zbyva.dataset.sablona ?? '').replace('999', String(Number(vz.dataset.max) - vz.value.length));
+    };
+    form.addEventListener('input', obnov);
+    form.addEventListener('change', obnov);
+    $<HTMLButtonElement>('[data-ubrat]')?.addEventListener('click', () => { kusuVstup!.value = String(kusu() - 1); obnov(); });
+    $<HTMLButtonElement>('[data-pridat]')?.addEventListener('click', () => { kusuVstup!.value = String(kusu() + 1); obnov(); });
+
+    const ukazChybu = (pole: string, ukazat: boolean) => {
+      const el = document.getElementById(`chyba-${pole}`);
+      el?.toggleAttribute('hidden', !ukazat);
+      const vstup = pole === 'hodnota' ? castkaVstup : form.querySelector<HTMLInputElement>(`[name="${pole}"]`);
+      if (vstup) ukazat ? vstup.setAttribute('aria-invalid', 'true') : vstup.removeAttribute('aria-invalid');
+      return ukazat;
+    };
+    const kontrola = (): string[] => {
+      const spatne: string[] = [];
+      const h = hodnota();
+      if (ukazChybu('hodnota', !(form.querySelector<HTMLInputElement>('input[name="hodnota"]:checked')?.value !== 'vlastni' || platna(h)))) spatne.push('hodnota');
+      const jm = form.querySelector<HTMLInputElement>('[name="jmeno"]')!.value.trim();
+      if (ukazChybu('jmeno', !/\p{L}.*\p{L}/u.test(jm))) spatne.push('jmeno');
+      const em = form.querySelector<HTMLInputElement>('[name="email"]')!.value.trim();
+      if (ukazChybu('email', !/^[^@\s]+@[^@\s.]+(\.[^@\s.]+)+$/.test(em))) spatne.push('email');
+      const tel = form.querySelector<HTMLInputElement>('[name="telefon"]')!.value.trim();
+      if (ukazChybu('telefon', tel !== '' && !/^\+?[\d ]{9,20}$/.test(tel))) spatne.push('telefon');
+      if (ukazChybu('souhlas', !form.querySelector<HTMLInputElement>('[name="souhlas"]')!.checked)) spatne.push('souhlas');
+      return spatne;
+    };
+    const fokus = (pole: string) => {
+      const el = pole === 'hodnota' ? castkaVstup : form.querySelector<HTMLElement>(`[name="${pole}"]`);
+      el?.focus();
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      obecna?.setAttribute('hidden', '');
+      const spatne = kontrola();
+      if (spatne.length) { fokus(spatne[0]); return; }
+      const data = {
+        jazyk: locale, hodnota: hodnota(), kusu: kusu(),
+        pro: form.querySelector<HTMLInputElement>('[name="pro"]')!.value,
+        od: form.querySelector<HTMLInputElement>('[name="od"]')!.value,
+        vzkaz: form.querySelector<HTMLTextAreaElement>('[name="vzkaz"]')!.value,
+        doruceni: form.querySelector<HTMLInputElement>('input[name="doruceni"]:checked')?.value ?? 'email',
+        jmeno: form.querySelector<HTMLInputElement>('[name="jmeno"]')!.value,
+        email: form.querySelector<HTMLInputElement>('[name="email"]')!.value.trim(),
+        telefon: form.querySelector<HTMLInputElement>('[name="telefon"]')!.value,
+        souhlas: true,
+        web: form.querySelector<HTMLInputElement>('[name="web"]')!.value,
+      };
+      const puvodni = odeslat!.textContent;
+      odeslat!.disabled = true;
+      odeslat!.textContent = form.dataset.odesilam ?? '';
+      try {
+        const r = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(data),
+          signal: AbortSignal.timeout(20000),
+        });
+        const j = await r.json().catch(() => null);
+        if (r.ok && j?.stav === 'ok' && j.presmerovani) {
+          window.location.href = j.presmerovani;
+          return;
+        }
+        if (j?.pole?.length) {
+          j.pole.forEach((p: string) => ukazChybu(p, true));
+          fokus(j.pole[0]);
+        }
+        if (obecna) { obecna.textContent = (locale === 'cs' && j?.zprava) || form.dataset.chyba || ''; obecna.hidden = false; }
+      } catch {
+        if (obecna) { obecna.textContent = form.dataset.chybaSit ?? ''; obecna.hidden = false; }
+      }
+      odeslat!.disabled = false;
+      odeslat!.textContent = puvodni;
+    });
+    obnov();
+  }
+</script>

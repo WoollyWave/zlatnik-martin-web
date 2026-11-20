@@ -91,6 +91,8 @@ export function buildSitemapEntries(): SitemapEntry[] {
     ['/portfolio/',                '/en/portfolio/',      ['src/page-templates/PortfolioPage.astro', 'src/data/portfolio.ts']],
     ['/o-dilne/',                  '/en/about/',          ['src/page-templates/AboutPage.astro']],
     ['/kontakt/',                  '/en/contact/',        ['src/page-templates/ContactPage.astro']],
+    ['/poukazy/',                  '/en/gift-vouchers/',  ['src/page-templates/VouchersPage.astro', 'src/data/poukazy.ts']],
+    ['/obchodni-podminky/',        '/en/terms/',          ['src/page-templates/TermsPage.astro']],
   ];
 
   // Galerijní/showcase obrázky, které žijí jen jako <img> v mřížce (nemají vlastní

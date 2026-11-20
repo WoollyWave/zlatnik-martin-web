@@ -1,0 +1,192 @@
+---
+/**
+ * /poukazy/ a /en/gift-vouchers/: výběr hodnoty a živý náhled poukazu (průběh podle Spotartu
+ * src/pages/poukazy.astro). Formulář jde GETem na objednávku (?hodnota=), vlastní částku zapíná skript.
+ */
+import Layout from '../layouts/Layout.astro';
+import Button from '../components/Button.astro';
+import VoucherPreview from '../components/VoucherPreview.astro';
+import { SITE } from '../data/site';
+import { POUKAZY, TEXTY, kc } from '../data/poukazy';
+import { localizedPath, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = TEXTY[locale].vyber;
+const objednavkaHref = localizedPath('voucherOrder', locale);
+const podminkyHref = localizedPath('terms', locale);
+const odstoupeniHref = localizedPath('withdrawal', locale);
+const { min, max, krok } = POUKAZY.vlastni;
+const chybaCastka = t.castkaChyba(kc(min, locale), kc(max, locale));
+---
+<Layout
+  locale={locale}
+  title={t.titulek}
+  description={t.popis}
+  navOverlay
+>
+  <!-- ====== HERO: výběr hodnoty + náhled ====== -->
+  <section class="relative bg-bg-primary border-b border-border overflow-hidden">
+    <div class="radial-overlay"></div>
+    <div class="relative max-w-[1400px] mx-auto px-6 sm:px-8 lg:px-14">
+      <div class="grid lg:grid-cols-[1fr_1.05fr] gap-12 lg:gap-20 items-center section-hero">
+        <div data-anim="up">
+          <span class="label-dot">{t.stitek}</span>
+          <h1 class="mt-6">{t.nadpisPre} <em>{t.nadpisEm}</em></h1>
+          <p class="subtitle mt-6 text-text-secondary max-w-xl">{t.perex}</p>
+
+          <form method="get" action={objednavkaHref} class="mt-10" data-vyber novalidate
+            data-min={min} data-max={max} data-krok={krok} data-locale={locale}>
+            <fieldset>
+              <legend class="body-md font-medium text-text-primary mb-4">{t.hodnota}</legend>
+              <div class="flex flex-wrap gap-3">
+                {POUKAZY.hodnoty.map((h) => (
+                  <label class="volba">
+                    <input type="radio" name="hodnota" value={h} checked={h === POUKAZY.vychozi} class="sr-only" />
+                    <span>{kc(h, locale)}</span>
+                  </label>
+                ))}
+                <label class="volba" data-vlastni-volba hidden>
+                  <input type="radio" name="hodnota" value="vlastni" class="sr-only" />
+                  <span>{t.vlastni}</span>
+                </label>
+              </div>
+              <div class="mt-5 max-w-xs" data-vlastni-pole hidden>
+                <label for="vlastni-castka" class="block body-md font-medium text-text-primary mb-2">{t.vlastni}</label>
+                <div class="relative">
+                  <input id="vlastni-castka" type="number" inputmode="numeric" min={min} max={max} step={krok}
+                    aria-describedby="vlastni-napoveda vlastni-chyba"
+                    class="w-full pl-4 pr-14 py-3 bg-white border border-border rounded-[2px] text-text-primary body-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:border-gold-deep" />
+                  <span class="absolute right-4 top-1/2 -translate-y-1/2 text-text-secondary body-md" aria-hidden="true">{locale === 'en' ? 'CZK' : 'Kč'}</span>
+                </div>
+                <p id="vlastni-napoveda" class="mt-2 text-[13px] text-text-secondary">{t.vlastniPopis(kc(min, locale), kc(max, locale))}</p>
+                <p id="vlastni-chyba" class="mt-2 text-[13px] text-error" role="alert" hidden data-chyba>{chybaCastka}</p>
+              </div>
+            </fieldset>
+            <div class="mt-8">
+              <Button type="submit" variant="primary" cta="poukaz-pokracovat">{t.pokracovat}</Button>
+            </div>
+          </form>
+        </div>
+
+        <div data-anim="up">
+          <VoucherPreview locale={locale} hodnota={POUKAZY.vychozi} />
+          <p class="mt-5 text-[13px] text-text-secondary text-center">{t.nahled}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== JAK DÁREK FUNGUJE ====== -->
+  <section class="bg-bg-primary border-b border-border section-lg">
+    <div class="max-w-[1400px] mx-auto px-6 sm:px-8 lg:px-14">
+      <span class="label-dot" data-anim="fade">{t.jakStitek}</span>
+      <h2 class="mt-5 mb-12" data-anim="up">{t.jakNadpisPre} <em>{t.jakNadpisEm}</em></h2>
+      <ol class="grid md:grid-cols-3 gap-8" role="list" data-anim="stagger">
+        {t.kroky.map(([nadpis, text], i) => (
+          <li class="border-t border-border pt-6" data-anim-child>
+            <span class="text-[12px] text-text-muted font-sans tracking-[0.1em]" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="mt-3">{nadpis}</h3>
+            <p class="mt-2 body-md text-text-secondary leading-relaxed">{text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- ====== CO JE DOBRÉ VĚDĚT ====== -->
+  <section class="bg-bg-primary border-b border-border section-lg">
+    <div class="max-w-[1400px] mx-auto px-6 sm:px-8 lg:px-14">
+      <div class="grid lg:grid-cols-[0.8fr_1.2fr] gap-10 lg:gap-20">
+        <div>
+          <span class="label-dot" data-anim="fade">{t.vedetStitek}</span>
+          <h2 class="mt-5" data-anim="up">{t.vedetNadpisPre} <em>{t.vedetNadpisEm}</em></h2>
+          <p class="mt-6 body-md">
+            <a href={podminkyHref} class="text-gold-deep underline underline-offset-4">{t.podminkyOdkaz}</a>
+            <span class="text-text-muted" aria-hidden="true"> · </span>
+            <a href={odstoupeniHref} class="text-gold-deep underline underline-offset-4">{t.odstoupeniOdkaz}</a>
+          </p>
+        </div>
+        <dl class="flex flex-col" data-anim="up">
+          {t.pravidla.map(([nazev, text]) => (
+            <div class="grid sm:grid-cols-[12rem_1fr] gap-1 sm:gap-8 border-t border-border py-5">
+              <dt class="body-md font-medium text-text-primary">{nazev}</dt>
+              <dd class="body-md text-text-secondary leading-relaxed">{text}</dd>
+            </div>
+          ))}
+          <div class="border-t border-border"></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== MÁTE POUKAZ? ====== -->
+  <section class="bg-bg-primary border-b border-border section-lg">
+    <div class="max-w-[1400px] mx-auto px-6 sm:px-8 lg:px-14">
+      <div class="max-w-2xl" data-anim="up">
+        <span class="label-dot">{t.mateStitek}</span>
+        <h2 class="mt-5">{t.mateNadpisPre} <em>{t.mateNadpisEm}</em></h2>
+        <p class="mt-6 body-lg text-text-secondary">{t.matePerex}</p>
+        <div class="mt-8">
+          <Button href={SITE.phoneHref} variant="primary" cta="poukaz-zavolat">{t.zavolat}</Button>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .volba { cursor: pointer; }
+  .volba span {
+    display: inline-flex; align-items: center; height: 2.75rem; padding: 0 1.25rem; border-radius: 9999px;
+    border: 1px solid var(--color-border); background: rgba(255, 255, 255, 0.8); color: var(--color-text-primary);
+    font-size: 0.9375rem; font-weight: 500; transition: background-color .2s, color .2s, border-color .2s;
+  }
+  .volba:hover span { border-color: color-mix(in oklab, var(--color-gold-deep) 60%, transparent); }
+  .volba input:checked + span { background: var(--color-text-primary); border-color: var(--color-text-primary); color: #FAFBF8; }
+  .volba input:focus-visible + span { outline: 2px solid var(--color-gold-deep); outline-offset: 2px; }
+</style>
+
+<script>
+  import { kcText } from '../scripts/poukazy';
+
+  const form = document.querySelector<HTMLFormElement>('[data-vyber]');
+  if (form) {
+    const min = Number(form.dataset.min), max = Number(form.dataset.max), krok = Number(form.dataset.krok);
+    const locale = form.dataset.locale === 'en' ? 'en' : 'cs';
+    const volbaVlastni = form.querySelector<HTMLElement>('[data-vlastni-volba]');
+    const pole = form.querySelector<HTMLElement>('[data-vlastni-pole]');
+    const vstup = form.querySelector<HTMLInputElement>('#vlastni-castka');
+    const chyba = form.querySelector<HTMLElement>('[data-chyba]');
+    const nahled = document.querySelector<HTMLElement>('[data-nahled-hodnota]');
+    volbaVlastni?.removeAttribute('hidden');
+
+    const vybrana = (): string => (form.querySelector<HTMLInputElement>('input[name="hodnota"]:checked')?.value ?? '');
+    const platna = (n: number) => Number.isInteger(n) && n >= min && n <= max && n % krok === 0;
+    const obnov = () => {
+      const v = vybrana();
+      const vlastni = v === 'vlastni';
+      pole?.toggleAttribute('hidden', !vlastni);
+      const castka = vlastni ? Number(vstup?.value) : Number(v);
+      if (nahled && castka > 0) nahled.textContent = kcText(castka, locale);
+      if (!vlastni) chyba?.setAttribute('hidden', '');
+    };
+    form.addEventListener('change', obnov);
+    vstup?.addEventListener('input', () => { chyba?.setAttribute('hidden', ''); obnov(); });
+    form.addEventListener('submit', (e) => {
+      if (vybrana() !== 'vlastni') return;
+      e.preventDefault();
+      const n = Number(vstup?.value);
+      if (!platna(n)) {
+        chyba?.removeAttribute('hidden');
+        vstup?.setAttribute('aria-invalid', 'true');
+        vstup?.focus();
+        return;
+      }
+      window.location.href = `${form.action}?hodnota=${n}`;
+    });
+    obnov();
+  }
+</script>

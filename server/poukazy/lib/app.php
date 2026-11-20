@@ -313,9 +313,32 @@ function json_out(array $data, int $kod = 200): never
     exit;
 }
 
-/** Tvar chyby jako Spotart API.md: { stav, duvod, zprava, pole? }. */
+/** JSON chce fetch ze stránky; formulář bez JavaScriptu čeká stránku nebo přesměrování (send.php). */
+function chce_json(): bool
+{
+    return str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json')
+        || str_starts_with($_SERVER['CONTENT_TYPE'] ?? '', 'application/json');
+}
+
+/** Tvar chyby jako Spotart API.md: { stav, duvod, zprava, pole? }. Bez JS jednoduchá stránka s odkazem zpět. */
 function chyba(string $duvod, string $zprava, int $kod, array $pole = []): never
 {
+    if (!chce_json() && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+        hlavicky();
+        http_response_code($kod);
+        header('Content-Type: text/html; charset=utf-8');
+        $zpet = (string) ($_SERVER['HTTP_REFERER'] ?? '');
+        $web = rtrim((string) (config()['web'] ?? ''), '/');
+        if ($zpet === '' || !str_starts_with($zpet, $web . '/')) {
+            $zpet = '/poukazy/';
+        }
+        echo '<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            . '<meta name="robots" content="noindex"><title>' . e($zprava) . '</title></head>'
+            . '<body style="font:16px/1.5 system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem;background:#F1EEE5;color:#1E1B18">'
+            . '<p role="alert"><strong>' . e($zprava) . '</strong></p>'
+            . '<p><a href="' . e($zpet) . '">Zpět na formulář</a> · <a href="tel:+420774598181">+420 774 598 181</a></p></body></html>';
+        exit;
+    }
     $d = ['stav' => 'chyba', 'duvod' => $duvod, 'zprava' => $zprava];
     if ($pole) {
         $d['pole'] = $pole;

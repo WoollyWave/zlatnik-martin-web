@@ -1,0 +1,163 @@
+---
+/**
+ * /poukazy/platba/ a /en/gift-vouchers/payment/: stav objednávky podle ?c=&t= (podepsaný odkaz),
+ * platební údaje s QR kódem, po zaplacení odkazy ke stažení. Statická kostra, data z /api/poukazy/stav.php.
+ * Věty stavů podle Spotartu (src/i18n/stranky/objednavka.ts).
+ */
+import Layout from '../layouts/Layout.astro';
+import Button from '../components/Button.astro';
+import { TEXTY, API } from '../data/poukazy';
+import { localizedPath, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = TEXTY[locale].platba;
+const stavy = { ceka: t.ceka, 'po-lhute': t.poLhute, zaplacena: t.zaplacena, zrusena: t.zrusena, neexistuje: t.neexistuje };
+const radky: Array<[string, string, boolean]> = [
+  ['castka', t.castka, false],
+  ['ucet', t.ucet, true],
+  ['iban', t.iban, true],
+  ['vs', t.vs, true],
+  ['zprava', t.zprava, true],
+];
+---
+<Layout locale={locale} title={t.titulek} description={t.popis} navOverlay noindex>
+  <section class="relative bg-bg-primary border-b border-border overflow-hidden section-hero">
+    <div class="radial-overlay"></div>
+    <div class="relative max-w-[1400px] mx-auto px-6 sm:px-8 lg:px-14"
+      data-platba data-api={API.stav} data-locale={locale} data-stavy={JSON.stringify(stavy)}
+      data-zkopirovano={t.zkopirovano}>
+      <div class="max-w-3xl">
+        <span class="label-dot" data-stav-stitek>{t.objednavka}</span>
+        <h1 class="mt-6" data-stav-nadpis>{t.nacitam}</h1>
+        <p class="subtitle mt-6 text-text-secondary max-w-xl" data-stav-text aria-live="polite"></p>
+      </div>
+
+      <!-- Čeká na platbu: údaje + QR -->
+      <div class="mt-12 grid lg:grid-cols-[1.1fr_0.9fr] gap-12 lg:gap-20 items-start" data-blok-platba hidden>
+        <div>
+          <h2 class="font-serif text-[clamp(1.25rem,1.1rem+0.5vw,1.5rem)] mb-4">{t.udaje}</h2>
+          <dl class="flex flex-col">
+            {radky.map(([klic, nazev, kopirovat]) => (
+              <div class="flex items-center justify-between gap-4 border-t border-border py-4">
+                <dt class="body-md text-text-secondary">{nazev}</dt>
+                <dd class="flex items-center gap-3 text-right">
+                  <span class={`body-md font-medium text-text-primary ph-no-capture ${klic === 'castka' ? 'font-serif text-[1.5rem] leading-none font-normal' : ''}`} data-udaj={klic}></span>
+                  {kopirovat && (
+                    <button type="button" class="shrink-0 whitespace-nowrap text-[12px] uppercase tracking-[0.14em] text-text-secondary hover:text-gold-deep border border-border rounded-full px-3 h-8 bg-white" data-kopirovat={klic}>{t.kopirovat}</button>
+                  )}
+                </dd>
+              </div>
+            ))}
+            <div class="flex items-center justify-between gap-4 border-t border-b border-border py-4">
+              <dt class="body-md text-text-secondary">{t.lhuta}</dt>
+              <dd class="body-md font-medium text-text-primary" data-udaj="lhuta"></dd>
+            </div>
+          </dl>
+          <p class="mt-6 body-md text-text-secondary" data-vyzvednuti hidden>{t.vyzvednuti}</p>
+        </div>
+        <div class="bg-white border border-border p-8 text-center">
+          <p class="label-dot justify-center">{t.qr}</p>
+          <img alt={t.qr} width="240" height="240" class="mx-auto mt-6 w-60 h-60" data-qr />
+          <p class="mt-5 text-[14px] text-text-secondary">{t.qrPozn}</p>
+        </div>
+      </div>
+
+      <!-- Zaplaceno: stažení -->
+      <div class="mt-10" data-blok-poukazy hidden>
+        <div class="flex flex-wrap gap-3" data-poukazy></div>
+        <p class="mt-6 body-md text-text-secondary" data-vyzvednuti-zaplaceno hidden>{t.vyzvednuti}</p>
+        <p class="mt-6 text-[14px] text-text-secondary max-w-xl">{t.emailNevidite}</p>
+      </div>
+
+      <div class="mt-12">
+        <Button href={localizedPath('vouchers', locale)} variant="text">{t.zpet}</Button>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  import { kcText } from '../scripts/poukazy';
+
+  const koren = document.querySelector<HTMLElement>('[data-platba]');
+  if (koren) {
+    const locale = koren.dataset.locale === 'en' ? 'en' : 'cs';
+    const stavy = JSON.parse(koren.dataset.stavy ?? '{}');
+    const q = new URLSearchParams(location.search);
+    const $ = <T extends Element>(s: string) => koren.querySelector<T>(s);
+    const nastav = (stav: string, email = '') => {
+      const s = stavy[stav] ?? stavy.neexistuje;
+      $<HTMLElement>('[data-stav-stitek]')!.textContent = s.stitek;
+      $<HTMLElement>('[data-stav-nadpis]')!.textContent = s.nadpis;
+      $<HTMLElement>('[data-stav-text]')!.textContent = email ? `${s.text} ${email}.` : s.text;
+    };
+    const datum = (iso: string) => {
+      const d = new Date(iso + 'T12:00:00');
+      return locale === 'en' ? d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+        : `${d.getDate()}. ${d.getMonth() + 1}. ${d.getFullYear()}`;
+    };
+
+    const nacti = async () => {
+      const c = q.get('c'), t = q.get('t');
+      if (!c || !t) { nastav('neexistuje'); return; }
+      try {
+        const r = await fetch(`${koren.dataset.api}?c=${encodeURIComponent(c)}&t=${encodeURIComponent(t)}`, { headers: { Accept: 'application/json' } });
+        const d = await r.json();
+        if (!r.ok) { nastav('neexistuje'); return; }
+        const obj = `${locale === 'en' ? 'Order' : 'Objednávka'} ${d.cislo}`;
+        if (d.stav === 'ceka' || d.stav === 'po-lhute') {
+          nastav(d.stav, d.stav === 'ceka' ? d.email : '');
+          $<HTMLElement>('[data-stav-stitek]')!.textContent = `${obj} · ${stavy[d.stav].stitek}`;
+          if (d.platba) {
+            const udaje: Record<string, string> = {
+              castka: kcText(d.platba.castka, locale), ucet: d.platba.ucet, iban: d.platba.iban, vs: d.platba.vs, zprava: d.platba.zprava,
+              lhuta: datum(d.lhuta_do),
+            };
+            Object.entries(udaje).forEach(([k, v]) => { const el = $<HTMLElement>(`[data-udaj="${k}"]`); if (el) el.textContent = v; });
+            $<HTMLImageElement>('[data-qr]')!.src = d.platba.qr;
+            $<HTMLElement>('[data-blok-platba]')!.hidden = false;
+            $<HTMLElement>('[data-vyzvednuti]')!.hidden = d.doruceni !== 'vyzvednuti';
+          }
+          // Martin může platbu potvrdit kdykoli: stránka se jednou za minutu zeptá znovu.
+          setTimeout(nacti, 60000);
+        } else if (d.stav === 'zaplacena') {
+          nastav('zaplacena', d.email);
+          $<HTMLElement>('[data-stav-stitek]')!.textContent = `${obj} · ${stavy.zaplacena.stitek}`;
+          $<HTMLElement>('[data-blok-platba]')!.hidden = true;
+          const box = $<HTMLElement>('[data-poukazy]')!;
+          box.replaceChildren(...(d.poukazy ?? []).map((p: { kod: string; odkaz: string }) => {
+            const a = document.createElement('a');
+            a.href = p.odkaz;
+            a.target = '_blank';
+            a.rel = 'noopener';
+            a.className = 'inline-flex items-center gap-3 h-12 px-6 bg-text-primary btn-text-light rounded-full font-sans font-medium text-[0.8125rem] uppercase tracking-[0.2em] hover:bg-gold-deep transition-colors';
+            a.textContent = `${locale === 'en' ? 'Download voucher' : 'Stáhnout poukaz'} ${p.kod}`;
+            return a;
+          }));
+          $<HTMLElement>('[data-blok-poukazy]')!.hidden = false;
+          $<HTMLElement>('[data-vyzvednuti-zaplaceno]')!.hidden = d.doruceni !== 'vyzvednuti';
+        } else {
+          nastav(d.stav === 'zrusena' ? 'zrusena' : 'neexistuje');
+        }
+      } catch {
+        nastav('neexistuje');
+      }
+    };
+
+    koren.addEventListener('click', async (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-kopirovat]');
+      if (!b) return;
+      const text = $<HTMLElement>(`[data-udaj="${b.dataset.kopirovat}"]`)?.textContent?.replace(/\s/g, b.dataset.kopirovat === 'zprava' ? ' ' : '') ?? '';
+      try {
+        await navigator.clipboard.writeText(text);
+        const puvodni = b.textContent;
+        b.textContent = koren.dataset.zkopirovano ?? '';
+        setTimeout(() => { b.textContent = puvodni; }, 1500);
+      } catch { /* schránka nedostupná, údaj jde označit ručně */ }
+    });
+    nacti();
+  }
+</script>
