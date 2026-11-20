@@ -562,3 +562,5 @@ Plán, architektura a kroky před spuštěním v `_audit/poukazy-plan-2026-11-20
 zpět, e-maily rozebrané (multipart, QR inline, 2 PDF přílohy), vydání a opakované vydání, stažení a 404, uplatnění
 a opakované uplatnění, prodej v dílně, EN, mobil 375 px. `pnpm typecheck` 0/0/0, build bez chyb.
 **Neověřeno:** doručitelnost z Hostingeru (SPF/DKIM), běh na produkčním PHP.
+- Logo (21. 11. 2026, směr B z větve `obsah/logo-2026-11`): monogram „MŠ“ v hlavičce PDF poukazu i v náhledu nahrazen
+  nápisem „Martin Ševr“ v gold-deep. V PDF SVG s barvou napevno: Dompdf `currentColor` (obrys briliantu) kreslí černě.

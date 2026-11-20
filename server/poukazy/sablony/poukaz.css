@@ -21,12 +21,9 @@ p { margin: 0; }
 .lic-foto { position: absolute; right: 5mm; top: 17.25mm; width: 90mm; height: 90mm; }
 .lic-foto img { width: 90mm; height: 90mm; }
 
+/* Logo (směr B, 20. 11. 2026): nápis „Martin Ševr“ s briliantem nad Š, gold-deep. Zdroj brand/logo-2026-11/web-logo-navigace.svg. */
 .znacka { height: 11mm; }
-.monogram { display: inline-block; width: 10mm; height: 10mm; line-height: 10mm; border-radius: 5mm; border: 0.4pt solid #E5DFD6; background: #FFFFFF;
-  text-align: center; font-weight: 500; font-size: 6.5pt; letter-spacing: 0.2em; color: #7B6529; vertical-align: middle; }
-.znacka-text { display: inline-block; vertical-align: middle; margin-left: 2.5mm; }
-.znacka-radek { display: block; font-size: 7pt; color: #6B665E; line-height: 1.1; }
-.znacka-jmeno { display: block; font-family: 'Playfair'; font-style: italic; font-size: 12pt; line-height: 1.1; }
+.logo { width: 40mm; height: 8.47mm; }
 
 .stitek { margin-top: 5mm; font-weight: 500; font-size: 7pt; letter-spacing: 0.18em; text-transform: uppercase; color: #5F5A54; }
 .bod { display: inline-block; width: 1.6mm; height: 1.6mm; border-radius: 0.8mm; background: #C6A85A; margin-right: 2.2mm; vertical-align: 0.3mm; }
@@ -67,7 +64,6 @@ p { margin: 0; }
 /* --- tisk v dílně: bílý podklad, šedý obrys, značky přehybu na okraji listu (mimo karty) --- */
 .tisk .karta { background: #FFFFFF; border-color: #CFC6B8; }
 .tisk .ramecek { border-color: #D9C48F; }
-.tisk .monogram { border-color: #CFC6B8; }
 .znacka-prehybu { position: absolute; top: 148.5mm; width: 5mm; border-top: 0.4pt solid #B8AFA2; }
 .znacka-prehybu.vlevo { left: 2mm; }
 .znacka-prehybu.vpravo { right: 2mm; }

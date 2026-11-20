@@ -58,7 +58,8 @@ přehybu, A4 → A5 do laminovací kapsy A5), volba doručení „vyzvednutí v 
 3. Doručitelnost: zkušební objednávka na skutečnou schránku, v hlavičkách ověřit SPF/DKIM/DMARC. Bez DKIM a
    zarovnání From přepnout na SMTP schránky na doméně (PHPMailer) nebo nastavit `obalka`. Adresa `poukazy@` musí
    existovat (schránka nebo přesměrování).
-4. Logo: vyměnit monogram v `lib/pdf.php` (`.znacka`) a `src/components/VoucherPreview.astro` (`[data-znacka]`)
-   za schválené nové logo.
+4. ~~Logo~~ hotové 21. 11. 2026: nápis „Martin Ševr“ (směr B) v hlavičce PDF (`obrazky/logo-napis.svg`, barvy
+   napevno #7B6529, Dompdf `currentColor` kreslí černě) i v náhledu (`src/assets/logo/web-logo-navigace.svg`, stejný
+   soubor jako ve větvi `obsah/logo-2026-11`, při sloučení bez konfliktu).
 5. `zkusebni => true` (vodoznak VZOR) do prvního ostrého testu, pak `false`. Datum účinnosti VOP v `TermsPage.astro`.
 6. Záloha `data/poukazy.sqlite` (kopie souboru, např. denně cronem do `~/zalohy/`).

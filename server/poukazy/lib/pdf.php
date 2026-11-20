@@ -119,10 +119,7 @@ function poukaz_html(array $p): string
 {$znacky}
 <div class="karta lic">
   <div class="lic-text">
-    <div class="znacka">
-      <span class="monogram">MŠ</span>
-      <span class="znacka-text"><span class="znacka-radek">{$t['dilna']}</span><span class="znacka-jmeno">Martin Ševr</span></span>
-    </div>
+    <div class="znacka"><img class="logo" src="obrazky/logo-napis.svg" alt="Martin Ševr"></div>
     <p class="stitek"><span class="bod"></span>{$t['stitek']}</p>
     <p class="hodnota">{$hodnota}</p>
     <p class="na-co">{$t['na_co']}</p>

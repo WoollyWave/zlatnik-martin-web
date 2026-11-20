@@ -2,10 +2,12 @@
 /**
  * Živý náhled líce poukazu: HTML protějšek PDF (server/poukazy/lib/pdf.php + sablony/poukaz.css).
  * Rozměry v cqw podle karty 186 × 124,5 mm, takže se náhled škáluje s šířkou. Skript stránky
- * mění [data-nahled-*]. Značka vlevo nahoře je vyměnitelná (redesign loga běží zvlášť).
+ * mění [data-nahled-*]. Vlevo nahoře logo (nápis „Martin Ševr“, směr B) jako v PDF.
  */
 import type { Locale } from '../i18n';
 import { POUKAZY, kc } from '../data/poukazy';
+// Logo (směr B, 20. 11. 2026), stejný soubor jako ve větvi obsah/logo-2026-11 (Logo.astro).
+import logoNapis from '../assets/logo/web-logo-navigace.svg?raw';
 
 interface Props {
   locale?: Locale;
@@ -14,6 +16,9 @@ interface Props {
 }
 const { locale = 'cs', hodnota = POUKAZY.vychozi, class: className = '' } = Astro.props;
 const en = locale === 'en';
+const logo = logoNapis
+  .replace(/\s(width|height)="[\d.]+"/g, '')
+  .replace('<svg ', '<svg class="logo-svg" aria-hidden="true" focusable="false" ');
 const platnost = new Date();
 platnost.setMonth(platnost.getMonth() + POUKAZY.platnost_mesicu);
 const platnostText = en
@@ -24,10 +29,7 @@ const platnostText = en
   <div class="karta">
     <div class="ramecek" aria-hidden="true"></div>
     <div class="text">
-      <div class="znacka" data-znacka>
-        <span class="monogram">MŠ</span>
-        <span class="znacka-text"><span class="radek">{en ? 'Goldsmith workshop' : 'Zlatnická dílna'}</span><span class="jmeno">Martin Ševr</span></span>
-      </div>
+      <div class="znacka" data-znacka set:html={logo} />
       <p class="stitek"><span class="bod"></span>{en ? 'Gift voucher' : 'Dárkový poukaz'}</p>
       <p class="hodnota" data-nahled-hodnota>{kc(hodnota, locale)}</p>
       <p class="na-co">{en ? 'for jewellery, a commission or a repair' : 'na šperk, zakázku nebo opravu z dílny Pod Kesnerkou'}</p>
@@ -57,14 +59,8 @@ const platnostText = en
   .text { position: absolute; left: 7cqw; top: 6.5cqw; width: 46cqw; bottom: 6cqw; }
   .foto { position: absolute; display: block; right: 2.7cqw; top: 9.3cqw; width: 48.4cqw; aspect-ratio: 1; }
   .foto img { width: 100%; height: 100%; display: block; }
-  .znacka { display: flex; align-items: center; gap: 1.4cqw; }
-  .monogram {
-    width: 5.4cqw; height: 5.4cqw; border-radius: 50%; border: 1px solid var(--color-border); background: #fff;
-    display: grid; place-items: center; font-size: 1.5cqw; letter-spacing: 0.2em; color: var(--color-gold-deep); font-weight: 500;
-  }
-  .znacka-text { display: flex; flex-direction: column; line-height: 1.1; }
-  .radek { font-size: 1.6cqw; color: var(--color-text-muted); }
-  .jmeno { font-family: var(--font-serif); font-style: italic; font-size: 2.8cqw; }
+  .znacka { width: 21.5cqw; color: var(--color-gold-deep); }
+  .znacka :global(.logo-svg) { display: block; width: 100%; height: auto; aspect-ratio: 1077 / 228; }
   .stitek { margin-top: 3cqw; display: flex; align-items: center; gap: 1.1cqw; font-size: 1.55cqw; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 500; color: var(--color-text-secondary); }
   .bod { width: 0.9cqw; height: 0.9cqw; border-radius: 50%; background: var(--color-gold-primary); }
   .hodnota { margin-top: 0.6cqw; font-family: var(--font-serif); font-size: 7.6cqw; line-height: 1.05; letter-spacing: -0.01em; white-space: nowrap; }
