@@ -559,3 +559,18 @@ Daniel vybral **B** na web, **A** jako druhou variantu na sítě a tisk.
 - Favikony: tmavý čtverec `#1E1B18`, Š v `#C6A85A` s plným briliantem (čitelné v 16 px); `favicon.svg`,
   `.ico` 16/32/48, PNG 48/96/192, `apple-touch-icon` 180; cache-buster `?v=3` v `Layout.astro`.
 - Poukaz (PDF) převezme logo v session voucherů.
+
+---
+
+## 21. 11. 2026: vánoční sekce bez AI, skutečná fotka a vyvážené rozvržení
+
+Daniel 21. 11. 2026: „rozhodně to AI pryč“, fotku z Unsplash; fotka má jít dolů s textem, nebo na výšku a na mobilu
+na šířku. Kompozit s vygenerovaným pozadím a štítek AI pryč, místo nich skutečná fotka stromečku se zlatými baňkami
+u béžové stěny (Unsplash, volná licence, foto `leGZJdU9j90`, originál v `~/weby/Zlatnik martin/Fotky-k-uprave/vanoce-2026/unsplash/`).
+Bez AI není povinnost štítku podle čl. 50.
+
+- Počítač: výřez 4:5 absolutně přes celou výšku textového sloupce (výšku řádku určuje text, fotka ho kopíruje
+  shora dolů). `lg:h-full!`: globální `img { height: auto }` v global.css stojí mimo vrstvy a přebíjí utility.
+- Mobil (< 1024 px): výřez 4:3 ze středu nad textem.
+- Odkaz pod seznamem „Prsten z fotky je skladem“ → „Hotové šperky skladem“ (`/skladem/`, EN `/en/in-stock/`).
+- Obrázky `homepage--vanoce--prsten-darek*` z repa pryč; na serveru zůstaly nepropojené (smazat při příštím úklidu).
