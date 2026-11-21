@@ -573,7 +573,8 @@ Bez AI není povinnost štítku podle čl. 50.
   shora dolů). `lg:h-full!`: globální `img { height: auto }` v global.css stojí mimo vrstvy a přebíjí utility.
 - Mobil (< 1024 px): výřez 4:3 ze středu nad textem.
 - Odkaz pod seznamem „Prsten z fotky je skladem“ → „Hotové šperky skladem“ (`/skladem/`, EN `/en/in-stock/`).
-- Obrázky `homepage--vanoce--prsten-darek*` z repa pryč; na serveru zůstaly nepropojené (smazat při příštím úklidu).
+- Obrázky `homepage--vanoce--prsten-darek*` z repa pryč. Na serveru je Daniel 21. 11. 2026 nechal smazat: přesunuté mimo web do
+  `~/domains/zlatnik-martin.cz/backup-ai-obrazky-20261121/` (0700), živě 404.
 
 ---
 
