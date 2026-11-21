@@ -562,6 +562,21 @@ Daniel vybral **B** na web, **A** jako druhou variantu na sítě a tisk.
 
 ---
 
+## 21. 11. 2026: vánoční sekce bez AI, skutečná fotka a vyvážené rozvržení
+
+Daniel 21. 11. 2026: „rozhodně to AI pryč“, fotku z Unsplash; fotka má jít dolů s textem, nebo na výšku a na mobilu
+na šířku. Kompozit s vygenerovaným pozadím a štítek AI pryč, místo nich skutečná fotka stromečku se zlatými baňkami
+u béžové stěny (Unsplash, volná licence, foto `leGZJdU9j90`, originál v `~/weby/Zlatnik martin/Fotky-k-uprave/vanoce-2026/unsplash/`).
+Bez AI není povinnost štítku podle čl. 50.
+
+- Počítač: výřez 4:5 absolutně přes celou výšku textového sloupce (výšku řádku určuje text, fotka ho kopíruje
+  shora dolů). `lg:h-full!`: globální `img { height: auto }` v global.css stojí mimo vrstvy a přebíjí utility.
+- Mobil (< 1024 px): výřez 4:3 ze středu nad textem.
+- Odkaz pod seznamem „Prsten z fotky je skladem“ → „Hotové šperky skladem“ (`/skladem/`, EN `/en/in-stock/`).
+- Obrázky `homepage--vanoce--prsten-darek*` z repa pryč; na serveru zůstaly nepropojené (smazat při příštím úklidu).
+
+---
+
 ## 21. 11. 2026: dárkové poukazy (nenasazeno, větev `obsah/poukazy-2026-11`)
 
 Daniel 20. 11. 2026: prodej poukazů jako na Spotartu a Talismanu, bez brány (převod s QR), karta později.

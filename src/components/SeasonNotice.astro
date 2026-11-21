@@ -24,7 +24,7 @@ const typo = (text: string) =>
     .replace(/(\d\.)–(\d)/g, '$1⁠–⁠$2')
     .replace(new RegExp(`(\\d{1,2}) (${MONTHS})`, 'g'), '$1 $2');
 const d = SEASON[locale];
-const IMG = '/images/homepage--vanoce--prsten-darek';
+const IMG = '/images/homepage--vanoce--stromek';
 const show = seasonActive();
 ---
 {show && variant === 'band' && (
@@ -35,27 +35,26 @@ const show = seasonActive();
   >
     <div class="radial-overlay"></div>
     <div class="relative max-w-[1400px] mx-auto px-6 sm:px-8 lg:px-14">
-      <div class="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-        <!-- Skutečný prsten (skladem/20) ve vygenerované scéně: čl. 50 AI Act → viditelný štítek AI. -->
-        <div class="relative overflow-hidden" data-anim="up">
+      <div class="grid lg:grid-cols-2 gap-12 lg:gap-20">
+        <!-- Skutečná fotka (Unsplash, volná licence; Daniel 21. 11. 2026: žádná AI). Na počítači na výšku přes celou
+             výšku textu (absolutně, ať výšku řádku určuje text), na mobilu výřez na šířku nad textem. -->
+        <div class="relative overflow-hidden lg:min-h-[28rem]" data-anim="up">
           <picture>
-            <source type="image/avif" srcset={`${IMG}.avif 800w, ${IMG}@2x.avif 1280w`} sizes="(min-width: 1024px) 45vw, 100vw" />
+            <source media="(max-width: 1023px)" type="image/avif" srcset={`${IMG}-mobile.avif 800w, ${IMG}-mobile@2x.avif 1200w`} sizes="100vw" />
+            <source media="(max-width: 1023px)" srcset={`${IMG}-mobile.webp 800w, ${IMG}-mobile@2x.webp 1200w`} sizes="100vw" />
+            <source type="image/avif" srcset={`${IMG}.avif 800w, ${IMG}@2x.avif 1280w`} sizes="45vw" />
             <img
               src={`${IMG}.webp`}
               srcset={`${IMG}.webp 800w, ${IMG}@2x.webp 1280w`}
               sizes="(min-width: 1024px) 45vw, 100vw"
-              width="800" height="600"
+              width="800" height="1000"
               alt={d.photoAlt}
               loading="lazy"
               decoding="async"
-              class="block w-full h-auto"
+              class="block w-full h-auto aspect-[4/3] object-cover lg:absolute lg:inset-0 lg:h-full! lg:aspect-auto"
             />
           </picture>
           <PhotoFrame />
-          <p class="absolute top-4 right-4 flex items-center gap-2 bg-bg-primary/90 backdrop-blur-md px-3 py-2 shadow-soft text-[11px] leading-none font-medium text-text-primary font-sans">
-            <span class="border border-text-primary/70 px-1 py-0.5 font-semibold tracking-[0.1em]">AI</span>
-            <span>{d.aiLabel}</span>
-          </p>
         </div>
 
         <div>
