@@ -50,6 +50,8 @@ export const SEASON = {
   endsAt: '2027-01-03T00:00:00+01:00',
   cs: {
     label: 'Provoz o Vánocích',
+    heroStatus: 'Nové zakázky od ledna',
+    intake: 'Do nového roku nepřijímám nové zakázky.',
     repairs: 'Opravy přijaté od 1. 11. do 22. 12. budou hotové nejdříve v polovině ledna, protože teď vyrábím vánoční zakázky.',
     resizing: 'Úpravy velikosti stihnu i v tomto období do jednoho pracovního týdne.',
     closure: '23. 12. jen vyzvedávání hotových zakázek, od 24. 12. do 2. 1. mám dovolenou.',
@@ -58,6 +60,7 @@ export const SEASON = {
     bandHeadingPre: 'Provoz o',
     bandHeadingEm: 'Vánocích',
     rows: [
+      { term: 'Nové zakázky', text: 'Do nového roku je nepřijímám.' },
       { term: 'Opravy', text: 'Přijaté od 1. 11. do 22. 12. budou hotové nejdříve v polovině ledna, protože teď vyrábím vánoční zakázky.' },
       { term: 'Úpravy velikosti', text: 'I v tomto období do jednoho pracovního týdne.' },
       { term: '23. 12.', text: 'Jen vyzvedávání hotových zakázek.' },
@@ -70,6 +73,8 @@ export const SEASON = {
   },
   en: {
     label: 'Christmas at the workshop',
+    heroStatus: 'New commissions from January',
+    intake: 'I am not taking new commissions until the new year.',
     repairs: 'Repairs taken in between 1 November and 22 December will be ready in mid-January at the earliest, as I am making Christmas commissions now.',
     resizing: 'Resizing still takes no more than one working week.',
     closure: 'On 23 December I only hand over finished orders. From 24 December to 2 January I am on holiday.',
@@ -78,6 +83,7 @@ export const SEASON = {
     bandHeadingPre: 'Christmas',
     bandHeadingEm: 'at the workshop',
     rows: [
+      { term: 'New commissions', text: 'Not taking any until the new year.' },
       { term: 'Repairs', text: 'Taken in between 1 November and 22 December, ready in mid-January at the earliest, as I am making Christmas commissions now.' },
       { term: 'Resizing', text: 'Still within one working week.' },
       { term: '23 December', text: 'Collection of finished orders only.' },

@@ -82,7 +82,7 @@ const show = seasonActive();
   <div class={`season-notice ${className}`} data-season-until={SEASON.endsAt}>
     <p class="label-dot">{typo(d.label)}</p>
     <p class="mt-3 body-md text-text-secondary max-w-xl">
-      {typo(`${d.repairs} ${d.resizing} ${d.closure} ${d.thanks}`)}
+      {typo(`${d.intake} ${d.repairs} ${d.resizing} ${d.closure} ${d.thanks}`)}
     </p>
   </div>
 )}
@@ -94,6 +94,9 @@ const show = seasonActive();
   // Pojistka pro build starší než konec provozu: po termínu oznámení schovat.
   document.querySelectorAll<HTMLElement>('[data-season-until]').forEach((el) => {
     const until = Date.parse(el.dataset.seasonUntil ?? '');
-    if (!Number.isNaN(until) && Date.now() >= until) el.remove();
+    if (Number.isNaN(until) || Date.now() < until) return;
+    // Štítek v heru po termínu vrací původní text, ostatní oznámení mizí.
+    if (el.dataset.seasonAfter) el.textContent = el.dataset.seasonAfter;
+    else el.remove();
   });
 </script>
