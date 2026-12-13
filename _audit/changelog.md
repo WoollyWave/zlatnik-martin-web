@@ -574,3 +574,20 @@ Bez AI není povinnost štítku podle čl. 50.
 - Mobil (< 1024 px): výřez 4:3 ze středu nad textem.
 - Odkaz pod seznamem „Prsten z fotky je skladem“ → „Hotové šperky skladem“ (`/skladem/`, EN `/en/in-stock/`).
 - Obrázky `homepage--vanoce--prsten-darek*` z repa pryč; na serveru zůstaly nepropojené (smazat při příštím úklidu).
+
+---
+
+## 13. 12. 2026: dárkový poukaz pod vánočním provozem
+
+Martin 13. 12. 2026 (WhatsApp, fotka ručně psané cedulky): letos už nic nevyrobí, místo toho dárkový poukaz.
+Hodnoty 10 000, 20 000, 30 000, 50 000, 60 000, 100 000, 150 000, 300 000 Kč a jiná na vyžádání; poukaz se musí
+využít v plné nebo vyšší hodnotě do dvou let od zakoupení.
+
+- Úvod CZ i EN: sekce `SeasonNotice variant="vouchers"` hned pod pruhem vánočního provozu (`#poukaz`,
+  EN `#gift-voucher`). Text vlevo, hodnoty vpravo jako mřížka s linkami (anatomie ceníku, bez rámečků).
+  Mřížka 2 sloupce na mobilu, 3 na tabletu, 2 na lg (úzký sloupec, jinak se láme „Kč“), 3 od xl.
+- Objednávka: WhatsApp s předvyplněnou větou a telefon (`cta` `vanoce-poukaz-whatsapp` / `-telefon`).
+  Online prodej z větve `obsah/poukazy-2026-11` dál čeká na Martinovy údaje (účet, VOP).
+- Opravy a kontakt: k odstavci o provozu věta s odkazem na poukaz (`vanoce-poukaz-odkaz`).
+- „Obdarovaný(á)“ z cedulky jako „Obdarovaný“, jinak Martinova slova.
+- Mizí spolu s vánočním provozem (`SEASON.endsAt`, 3. 1. 2027).
