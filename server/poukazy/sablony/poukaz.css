@@ -67,3 +67,18 @@ p { margin: 0; }
 .znacka-prehybu { position: absolute; top: 148.5mm; width: 5mm; border-top: 0.4pt solid #B8AFA2; }
 .znacka-prehybu.vlevo { left: 2mm; }
 .znacka-prehybu.vpravo { right: 2mm; }
+
+/* --- ruční vyplnění (předtištěná sada k prodeji v dílně, 13. 12. 2026) --- */
+.hodnota-prazdna { display: inline-block; width: 52mm; border-bottom: 0.6pt solid #B8AFA2; height: 9mm; }
+.rucne-venovani { margin-top: 3mm; width: 82mm; border-collapse: collapse; }
+.rucne-venovani td { height: 8mm; vertical-align: bottom; padding-bottom: 1mm; }
+.rucne-stitek { width: 10mm; font-weight: 500; font-size: 9pt; }
+.linka { border-bottom: 0.6pt solid #B8AFA2; }
+/* Pod štítky čísla a platnosti místo na pero, nad spodní linkou rámečku. */
+.rucne-spodek { top: 84mm; border-top: none; }
+.rucne-spodek td { height: 12mm; padding-top: 0; padding-right: 6mm; }
+.rucne-spodek .pole-hodnota { height: 7mm; border-bottom: 0.6pt solid #B8AFA2; margin-top: 0; }
+.rub-podpis { top: 14mm; left: 112mm; width: 61mm; height: 16mm; border-bottom: 0.6pt solid #B8AFA2; }
+.podminky { position: absolute; left: 13mm; top: 76mm; width: 160mm; font-size: 8.5pt; line-height: 12pt; color: #1E1B18; }
+.rucne .kroky { top: 38mm; }
+.rucne .kontakt { top: 87mm; }

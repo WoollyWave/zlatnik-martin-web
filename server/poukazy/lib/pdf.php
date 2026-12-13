@@ -53,14 +53,17 @@ function datum(\DateTimeInterface $d, string $jazyk): string
  * @param array{
  *   jazyk: 'cs'|'en', hodnota_kc: int, kod: string, platnost_do: \DateTimeInterface,
  *   pro?: string, od?: string, vzkaz?: string, objednavka: int, zkusebni?: bool,
- *   tisk?: bool, dilna?: bool
+ *   tisk?: bool, dilna?: bool, rucne?: bool
  * } $p
  * tisk = varianta k vytištění a zalaminování v dílně: bílý podklad (málo inkoustu,
  * čistě pod laminací), značky přehybu na okraji listu; přehnutá A4 = A5 do kapsy A5.
+ * rucne = předtištěná sada k prodeji v dílně (Martin 13. 12. 2026): číslo, platnost, věnování,
+ * podpis a razítko se vyplňují perem; hodnota_kc 0 = prázdné pole na jinou hodnotu.
  */
 function poukaz_html(array $p): string
 {
     $t = texty($p['jazyk']);
+    $rucne = !empty($p['rucne']);
     $pro = trim($p['pro'] ?? '');
     $od = trim($p['od'] ?? '');
     $vzkaz = trim($p['vzkaz'] ?? '');
@@ -84,7 +87,14 @@ function poukaz_html(array $p): string
         }
     }
 
-    $rubTrida = $vzkazRub !== '' ? ' s-vzkazem' : '';
+    if ($rucne) {
+        $venovani = '<table class="rucne-venovani"><tr><td class="rucne-stitek">' . e($t['pro']) . '</td><td class="linka"></td></tr>'
+            . '<tr><td class="rucne-stitek">' . e(mb_convert_case($t['od'], MB_CASE_TITLE)) . '</td><td class="linka"></td></tr></table>';
+        $vzkazRub = '<div class="rub-vzkaz rub-podpis"><p class="pole-stitek">' . e($t['podpis']) . '</p></div>';
+    }
+
+    $rubTrida = $vzkazRub !== '' && !$rucne ? ' s-vzkazem' : '';
+    if ($rucne) $rubTrida .= ' rucne';
 
     // Dlouhá jména hodnotu sevřou, ať zůstane na jednom řádku s rezervou.
     $hodnotaPt = mb_strlen($pro . $od) > 60 ? 30 : 34;
@@ -92,22 +102,28 @@ function poukaz_html(array $p): string
     $vodoznak = !empty($p['zkusebni']) ? '<div class="vodoznak">' . e($t['vzor']) . '</div>' : '';
 
     $kroky = '';
-    foreach ($t['kroky'] as $i => $krok) {
+    foreach ($rucne ? $t['rucne_kroky'] : $t['kroky'] as $i => $krok) {
         $kroky .= '<td class="krok"><p class="krok-cislo">0' . ($i + 1) . '</p>'
             . '<p class="krok-nadpis">' . e(typo($krok[0])) . '</p>'
             . '<p class="krok-text">' . e(typo($krok[1])) . '</p></td>';
     }
 
     $css = file_get_contents(KOREN . '/sablony/poukaz.css');
-    $hodnota = e(castka($p['hodnota_kc'], $p['jazyk']));
-    $kod = e($p['kod']);
-    $platnost = e(datum($p['platnost_do'], $p['jazyk']));
+    $hodnota = $rucne && $p['hodnota_kc'] <= 0
+        ? '<span class="hodnota-prazdna"></span>' . ($p['jazyk'] === 'en' ? '' : '&nbsp;Kč')
+        : e(castka($p['hodnota_kc'], $p['jazyk']));
+    if ($rucne && $p['hodnota_kc'] <= 0 && $p['jazyk'] === 'en') $hodnota = 'CZK&nbsp;<span class="hodnota-prazdna"></span>';
+    $kod = $rucne ? '&nbsp;' : e($p['kod']);
+    $platnost = $rucne ? '&nbsp;' : e(datum($p['platnost_do'], $p['jazyk']));
+    $naCo = $rucne ? $t['rucne_na_co'] : $t['na_co'];
+    $podminky = $rucne ? '<p class="podminky">' . e($t['podminky']) . '</p>' : '';
     $obj = (int) $p['objednavka'];
     $tisk = !empty($p['tisk']);
     $telo = $tisk ? ' class="tisk"' : '';
     $foto = $tisk ? 'obrazky/prsten-tisk.jpg' : 'obrazky/prsten.jpg';
     $znacky = $tisk ? '<div class="znacka-prehybu vlevo"></div><div class="znacka-prehybu vpravo"></div>' : '';
-    $puvod = !empty($p['dilna']) ? $t['vystaveno_v_dilne'] : $t['objednavka'] . ' ' . $obj;
+    $puvod = !empty($p['dilna']) || $rucne ? $t['vystaveno_v_dilne'] : $t['objednavka'] . ' ' . $obj;
+    $spodekTrida = $rucne ? 'spodek rucne-spodek' : 'spodek';
 
     return <<<HTML
 <!doctype html>
@@ -122,9 +138,9 @@ function poukaz_html(array $p): string
     <div class="znacka"><img class="logo" src="obrazky/logo-napis.svg" alt="Martin Ševr"></div>
     <p class="stitek"><span class="bod"></span>{$t['stitek']}</p>
     <p class="hodnota">{$hodnota}</p>
-    <p class="na-co">{$t['na_co']}</p>
+    <p class="na-co">{$naCo}</p>
     {$venovani}
-    <table class="spodek"><tr>
+    <table class="{$spodekTrida}"><tr>
       <td><p class="pole-stitek">{$t['cislo']}</p><p class="pole-hodnota kod">{$kod}</p></td>
       <td><p class="pole-stitek">{$t['plati_do']}</p><p class="pole-hodnota">{$platnost}</p></td>
     </tr></table>
@@ -139,6 +155,7 @@ function poukaz_html(array $p): string
   <h2 class="rub-nadpis">{$t['rub_nadpis_pre']} <em>{$t['rub_nadpis_em']}</em></h2>
   {$vzkazRub}
   <table class="kroky"><tr>{$kroky}</tr></table>
+  {$podminky}
   <table class="kontakt"><tr>
     <td><p class="pole-stitek">{$t['telefon']}</p><p class="kontakt-hodnota">+420&nbsp;774&nbsp;598&nbsp;181</p></td>
     <td><p class="pole-stitek">E-mail</p><p class="kontakt-hodnota">zlatnikmartin@email.cz</p></td>
@@ -171,7 +188,9 @@ function poukaz_pdf(array $p, string $cache): string
     $pdf->setPaper('a4', 'portrait');
     $pdf->render();
     $t = texty($p['jazyk']);
-    $pdf->addInfo('Title', $t['titulek'] . ' ' . $p['kod']);
+    $pdf->addInfo('Title', $t['titulek'] . ' ' . (!empty($p['rucne'])
+        ? ($p['hodnota_kc'] > 0 ? castka($p['hodnota_kc'], $p['jazyk']) : ($p['jazyk'] === 'en' ? 'other value' : 'jiná hodnota'))
+        : $p['kod']));
     $pdf->addInfo('Author', 'Martin Ševr, Zlatnická dílna');
     $pdf->addInfo('Creator', 'zlatnik-martin.cz');
     $pdf->addInfo('Producer', 'zlatnik-martin.cz');
@@ -199,6 +218,14 @@ function texty(string $jazyk): array
             ],
             'telefon' => 'Phone', 'dilna_adresa' => 'Workshop',
             'ico' => 'Company ID', 'objednavka' => 'Order', 'vystaveno_v_dilne' => 'Issued at the workshop',
+            'rucne_na_co' => 'for a made-to-measure piece you design yourself',
+            'rucne_kroky' => [
+                ['Call me', 'The workshop opens by phone appointment, so we agree on a time.'],
+                ['Design your piece', 'Together we design a made-to-measure piece to your idea.'],
+                ['Bring the voucher', 'I deduct its value from the price of the piece.'],
+            ],
+            'podminky' => 'The voucher must be used for its full value or more, within two years of purchase.',
+            'podpis' => 'Signature and stamp',
         ];
     }
     return [
@@ -218,5 +245,13 @@ function texty(string $jazyk): array
         ],
         'telefon' => 'Telefon', 'dilna_adresa' => 'Dílna',
         'ico' => 'IČO', 'objednavka' => 'Objednávka', 'vystaveno_v_dilne' => 'Vystaveno v dílně',
+        'rucne_na_co' => typo('na šperk na míru, který si sami vymyslíte'),
+        'rucne_kroky' => [
+            ['Zavolejte mi', 'Dílnu otevírám po telefonické dohodě, domluvíme termín.'],
+            ['Vymyslete šperk', 'Spolu navrhneme šperk na míru podle vaší představy.'],
+            ['Přineste poukaz', 'Jeho hodnotu odečtu z ceny šperku.'],
+        ],
+        'podminky' => typo('Poukaz je třeba využít v plné nebo vyšší hodnotě, a to do dvou let od zakoupení.'),
+        'podpis' => 'Podpis a razítko',
     ];
 }
