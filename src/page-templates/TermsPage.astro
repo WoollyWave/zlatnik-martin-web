@@ -2,10 +2,11 @@
 /**
  * Obchodní podmínky prodeje dárkových poukazů (/obchodni-podminky/, /en/terms/). Struktura podle Spotartu
  * (src/data/vop.json), obsah zúžený na poukazy zlatnické dílny. Pravidla (platnost, lhůta) z nastaveni.json.
- * Body označené v changelogu jako „čeká na Martina“ (uplatnění zůstatku, DPH) potvrdit před spuštěním.
+ * Rozsah a využití poukazu podle Martinovy cedulky (13. 12. 2026): šperk na míru, v plné nebo vyšší hodnotě.
+ * Plátce DPH není (ARES 14. 12. 2026).
  */
 import Layout from '../layouts/Layout.astro';
-import { POUKAZY } from '../data/poukazy';
+import { POUKAZY, PLATNOST } from '../data/poukazy';
 import { localizedPath, type Locale } from '../i18n';
 
 interface Props {
@@ -13,12 +14,11 @@ interface Props {
 }
 const { locale } = Astro.props;
 const en = locale === 'en';
-const M = POUKAZY.platnost_mesicu;
 const D = POUKAZY.prevod_lhuta_dnu;
 const odstoupeni = localizedPath('withdrawal', locale);
 const zasady = localizedPath('privacy', locale);
 const poukazy = localizedPath('vouchers', locale);
-const VOP_UCINNOST = { cs: '21. 11. 2026', en: '21 November 2026' };
+const VOP_UCINNOST = { cs: '16. 12. 2026', en: '16 December 2026' };
 ---
 <Layout
   locale={locale}
@@ -56,16 +56,16 @@ const VOP_UCINNOST = { cs: '21. 11. 2026', en: '21 November 2026' };
           <p>You order a voucher by filling in and sending the order form. Before sending, you can check and correct all details. By clicking the button “Order and pay” you send a binding order and the contract is concluded. I confirm the order by email with the payment details.</p>
 
           <h2>3. Price and payment</h2>
-          <p>The price of a voucher equals its value. Delivery is free. You pay by bank transfer to my account, including by QR code. The payment details are on the page shown after the order and in the confirmation email. The price is due within {D} days of the order. If the payment does not arrive, I may cancel the order; a late payment I either accept and issue the voucher, or refund.</p>
+          <p>The price of a voucher equals its value. I am not a VAT payer. Delivery is free. You pay by bank transfer to my account, including by QR code. The payment details are on the page shown after the order and in the confirmation email. The price is due within {D} days of the order. If the payment does not arrive, I may cancel the order; a late payment I either accept and issue the voucher, or refund.</p>
 
           <h2>4. Delivery of the voucher</h2>
           <p>Once the payment is credited to my account, I email you the voucher as a PDF. If you choose collection at the workshop, I also print the voucher and have it ready at Pod Kesnerkou 46 by phone appointment.</p>
 
           <h2>5. Voucher terms</h2>
           <ul>
-            <li>The voucher is valid for {M} months from payment; the date is on the voucher. After it expires, the right to redeem it lapses.</li>
-            <li>It can be redeemed for goods and services of the seller: jewellery in stock, a commission or a repair. Its value is deducted from the price; if the price is higher, you pay the difference.</li>
-            <li>The voucher is redeemed at once. If the price is lower than its value, the difference is not paid out.</li>
+            <li>The voucher is valid for {PLATNOST.en} from payment; the date is on the voucher. After it expires, the right to redeem it lapses.</li>
+            <li>It can be redeemed for bespoke jewellery made by the seller to the holder’s own idea. Its value is deducted from the price; if the price is higher, you pay the difference.</li>
+            <li>The voucher must be redeemed at once, for its full value or more. Any unused value is not paid out or carried over.</li>
             <li>Several vouchers can be combined. The voucher is transferable; whoever presents it can redeem it.</li>
             <li>Each voucher has a unique number. If you lose it, I can issue a copy under the same number.</li>
           </ul>
@@ -97,16 +97,16 @@ const VOP_UCINNOST = { cs: '21. 11. 2026', en: '21 November 2026' };
           <p>Náklady na komunikaci na dálku (internet, telefon) nesete sami a neliší se od běžné sazby.</p>
 
           <h2>3. Cena a platba</h2>
-          <p>Cena poukazu se rovná jeho hodnotě. Doručení je zdarma. Platí se bankovním převodem na můj účet, včetně platby QR kódem. Platební údaje najdete na stránce, která se ukáže po odeslání objednávky, a v potvrzovacím e-mailu. Cena je splatná do {D} dnů od objednávky. Když platba nedorazí, mohu objednávku zrušit; pozdní platbu buď přijmu a poukaz vydám, nebo ji vrátím.</p>
+          <p>Cena poukazu se rovná jeho hodnotě. Nejsem plátce DPH. Doručení je zdarma. Platí se bankovním převodem na můj účet, včetně platby QR kódem. Platební údaje najdete na stránce, která se ukáže po odeslání objednávky, a v potvrzovacím e-mailu. Cena je splatná do {D} dnů od objednávky. Když platba nedorazí, mohu objednávku zrušit; pozdní platbu buď přijmu a poukaz vydám, nebo ji vrátím.</p>
 
           <h2>4. Doručení poukazu</h2>
           <p>Jakmile je platba připsána na můj účet, pošlu vám poukaz jako PDF e-mailem. Když v objednávce zvolíte vyzvednutí v dílně, poukaz navíc vytisknu a připravím v dílně Pod Kesnerkou 46; termín vyzvednutí se domluvíme po telefonu.</p>
 
           <h2>5. Podmínky poukazu</h2>
           <ul>
-            <li>Poukaz platí {M} měsíců od zaplacení, datum je uvedené na poukazu. Po uplynutí platnosti nárok na jeho uplatnění zaniká.</li>
-            <li>Uplatnit ho jde na zboží a služby prodávajícího: hotový šperk, zakázkovou výrobu nebo opravu. Jeho hodnota se odečte z ceny; je-li cena vyšší, rozdíl doplatíte.</li>
-            <li>Poukaz se uplatňuje najednou. Je-li cena nižší než jeho hodnota, rozdíl se nevyplácí.</li>
+            <li>Poukaz platí {PLATNOST.cs} od zaplacení, datum je uvedené na poukazu. Po uplynutí platnosti nárok na jeho uplatnění zaniká.</li>
+            <li>Uplatnit ho jde na šperk na míru, který prodávající vyrobí podle představy držitele poukazu. Jeho hodnota se odečte z ceny; je-li cena vyšší, rozdíl doplatíte.</li>
+            <li>Poukaz je třeba využít najednou, v plné nebo vyšší hodnotě. Nevyužitá část hodnoty se nevyplácí ani nepřevádí.</li>
             <li>Více poukazů lze sčítat. Poukaz je přenosný, uplatnit ho může ten, kdo ho předloží.</li>
             <li>Každý poukaz má jedinečné číslo. Při ztrátě vydám kopii se stejným číslem.</li>
           </ul>

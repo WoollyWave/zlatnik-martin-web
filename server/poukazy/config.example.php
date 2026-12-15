@@ -16,7 +16,7 @@ return [
     ],
     // Heslo do správy: php -r 'echo password_hash("…", PASSWORD_DEFAULT), "\n";'
     'sprava_heslo' => '',
-    'verze_vop' => '2026-11',
+    'verze_vop' => '2026-12',
     // true = poukazy s vodoznakem VZOR (zkušební provoz)
     'zkusebni' => false,
 ];

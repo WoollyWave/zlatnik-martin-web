@@ -8,6 +8,7 @@
 import Layout from '../layouts/Layout.astro';
 import VoucherPreview from '../components/VoucherPreview.astro';
 import { POUKAZY, TEXTY, API, kc } from '../data/poukazy';
+import { SITE } from '../data/site';
 import { localizedPath, type Locale } from '../i18n';
 
 interface Props {
@@ -22,7 +23,8 @@ const zasadyHref = localizedPath('privacy', locale);
 const pole = 'ph-no-capture w-full px-4 py-3 bg-white border border-border rounded-[2px] text-text-primary body-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:border-gold-deep aria-[invalid=true]:border-error transition-colors duration-200';
 const stitekPole = 'block body-md font-medium text-text-primary mb-2';
 const chyba = 'mt-2 text-[13px] text-error';
-const { min, max, krok } = POUKAZY.vlastni;
+// vlastni = null: jen pevné hodnoty, jiná po domluvě (Martin 13. 12. 2026).
+const V = POUKAZY.vlastni;
 ---
 <Layout locale={locale} title={t.titulek} description={t.popis} navOverlay noindex>
   <!-- overflow-clip místo hidden: hidden by vypnulo lepivý souhrn (sticky) -->
@@ -37,7 +39,7 @@ const { min, max, krok } = POUKAZY.vlastni;
 
       <div class="mt-12 grid lg:grid-cols-[1.1fr_0.9fr] gap-12 lg:gap-20 items-start">
         <form method="post" action={API.objednavka} class="flex flex-col gap-10" data-objednavka novalidate
-          data-locale={locale} data-min={min} data-max={max} data-krok={krok} data-kusy-max={POUKAZY.kusy_max}
+          data-locale={locale} data-min={V?.min} data-max={V?.max} data-krok={V?.krok} data-kusy-max={POUKAZY.kusy_max}
           data-celkem-max={POUKAZY.celkem_max} data-odesilam={t.odesilam} data-chyba={t.chybaObecna} data-chyba-sit={t.chybaSit}
           data-odeslat-cs={locale}>
           <input type="hidden" name="jazyk" value={locale} />
@@ -55,18 +57,26 @@ const { min, max, krok } = POUKAZY.vlastni;
                   <span>{kc(h, locale)}</span>
                 </label>
               ))}
-              <label class="volba" data-vlastni-volba hidden>
-                <input type="radio" name="hodnota" value="vlastni" class="sr-only" />
-                <span>{tv.vlastni}</span>
-              </label>
+              {V && (
+                <label class="volba" data-vlastni-volba hidden>
+                  <input type="radio" name="hodnota" value="vlastni" class="sr-only" />
+                  <span>{tv.vlastni}</span>
+                </label>
+              )}
             </div>
-            <div class="mt-5 max-w-xs" data-vlastni-pole hidden>
-              <label for="castka" class={stitekPole}>{tv.vlastni}</label>
-              <input id="castka" type="number" inputmode="numeric" min={min} max={max} step={krok} class={pole}
-                aria-describedby="castka-napoveda" />
-              <p id="castka-napoveda" class="mt-2 text-[13px] text-text-secondary">{tv.vlastniPopis(kc(min, locale), kc(max, locale))}</p>
-            </div>
-            <p class={chyba} id="chyba-hodnota" hidden role="alert">{tv.castkaChyba(kc(min, locale), kc(max, locale))}</p>
+            {V ? (
+              <>
+                <div class="mt-5 max-w-xs" data-vlastni-pole hidden>
+                  <label for="castka" class={stitekPole}>{tv.vlastni}</label>
+                  <input id="castka" type="number" inputmode="numeric" min={V.min} max={V.max} step={V.krok} class={pole}
+                    aria-describedby="castka-napoveda" />
+                  <p id="castka-napoveda" class="mt-2 text-[13px] text-text-secondary">{tv.vlastniPopis(kc(V.min, locale), kc(V.max, locale))}</p>
+                </div>
+                <p class={chyba} id="chyba-hodnota" hidden role="alert">{tv.castkaChyba(kc(V.min, locale), kc(V.max, locale))}</p>
+              </>
+            ) : (
+              <p class="mt-4 text-[13px] text-text-secondary">{tv.jinaHodnota} <a href={SITE.phoneHref} data-cta="poukaz-jina-hodnota" class="whitespace-nowrap">{SITE.phoneDisplay}</a>.</p>
+            )}
 
             <div class="mt-6">
               <span class={stitekPole} id="pocet-stitek">{t.pocet}</span>

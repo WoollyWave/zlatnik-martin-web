@@ -100,8 +100,8 @@ function proved_akci(string $akce): never
         case 'dilna':
             $hodnota = filter_var($_POST['hodnota'] ?? null, FILTER_VALIDATE_INT);
             $kusu = filter_var($_POST['kusu'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 10]]);
-            if ($hodnota === false || $hodnota < 100 || $hodnota > 100000 || $kusu === false) {
-                stranka('Prodej v dílně', '<p class="chyba">Zkontrolujte hodnotu (100 až 100 000 Kč) a počet kusů.</p>' . formular_dilna());
+            if ($hodnota === false || $hodnota < 100 || $hodnota > 1000000 || $kusu === false) {
+                stranka('Prodej v dílně', '<p class="chyba">Zkontrolujte hodnotu (100 až 1 000 000 Kč) a počet kusů.</p>' . formular_dilna());
             }
             $j = ($_POST['jazyk'] ?? 'cs') === 'en' ? 'en' : 'cs';
             $n = nastaveni();
@@ -226,7 +226,7 @@ function formular_dilna(): string
 {
     $n = nastaveni();
     return '<form method="post" class="sloupec">' . csrf()
-        . '<label>Hodnota poukazu (Kč)<br><input name="hodnota" type="number" min="100" max="100000" step="100" required value="' . (int) $n['vychozi'] . '"></label>'
+        . '<label>Hodnota poukazu (Kč)<br><input name="hodnota" type="number" min="100" max="1000000" step="100" required value="' . (int) $n['vychozi'] . '"></label>'
         . '<label>Počet kusů<br><input name="kusu" type="number" min="1" max="10" value="1" required></label>'
         . '<label>Jazyk poukazu<br><select name="jazyk"><option value="cs">čeština</option><option value="en">angličtina</option></select></label>'
         . '<label>Pro koho (nepovinné)<br><input name="pro" maxlength="' . (int) $n['jmeno_venovani_max'] . '"></label>'

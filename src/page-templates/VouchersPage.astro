@@ -18,8 +18,9 @@ const t = TEXTY[locale].vyber;
 const objednavkaHref = localizedPath('voucherOrder', locale);
 const podminkyHref = localizedPath('terms', locale);
 const odstoupeniHref = localizedPath('withdrawal', locale);
-const { min, max, krok } = POUKAZY.vlastni;
-const chybaCastka = t.castkaChyba(kc(min, locale), kc(max, locale));
+// vlastni = null: jen pevné hodnoty, jiná po domluvě (Martin 13. 12. 2026).
+const V = POUKAZY.vlastni;
+const chybaCastka = V ? t.castkaChyba(kc(V.min, locale), kc(V.max, locale)) : '';
 ---
 <Layout
   locale={locale}
@@ -38,7 +39,7 @@ const chybaCastka = t.castkaChyba(kc(min, locale), kc(max, locale));
           <p class="subtitle mt-6 text-text-secondary max-w-xl">{t.perex}</p>
 
           <form method="get" action={objednavkaHref} class="mt-10" data-vyber novalidate
-            data-min={min} data-max={max} data-krok={krok} data-locale={locale}>
+            data-min={V?.min} data-max={V?.max} data-krok={V?.krok} data-locale={locale}>
             <fieldset>
               <legend class="body-md font-medium text-text-primary mb-4">{t.hodnota}</legend>
               <div class="flex flex-wrap gap-3">
@@ -48,22 +49,29 @@ const chybaCastka = t.castkaChyba(kc(min, locale), kc(max, locale));
                     <span>{kc(h, locale)}</span>
                   </label>
                 ))}
-                <label class="volba" data-vlastni-volba hidden>
-                  <input type="radio" name="hodnota" value="vlastni" class="sr-only" />
-                  <span>{t.vlastni}</span>
-                </label>
+                {V && (
+                  <label class="volba" data-vlastni-volba hidden>
+                    <input type="radio" name="hodnota" value="vlastni" class="sr-only" />
+                    <span>{t.vlastni}</span>
+                  </label>
+                )}
               </div>
+              {!V && (
+                <p class="mt-4 text-[13px] text-text-secondary">{t.jinaHodnota} <a href={SITE.phoneHref} data-cta="poukaz-jina-hodnota" class="whitespace-nowrap">{SITE.phoneDisplay}</a>.</p>
+              )}
+              {V && (
               <div class="mt-5 max-w-xs" data-vlastni-pole hidden>
                 <label for="vlastni-castka" class="block body-md font-medium text-text-primary mb-2">{t.vlastni}</label>
                 <div class="relative">
-                  <input id="vlastni-castka" type="number" inputmode="numeric" min={min} max={max} step={krok}
+                  <input id="vlastni-castka" type="number" inputmode="numeric" min={V.min} max={V.max} step={V.krok}
                     aria-describedby="vlastni-napoveda vlastni-chyba"
                     class="w-full pl-4 pr-14 py-3 bg-white border border-border rounded-[2px] text-text-primary body-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:border-gold-deep" />
                   <span class="absolute right-4 top-1/2 -translate-y-1/2 text-text-secondary body-md" aria-hidden="true">{locale === 'en' ? 'CZK' : 'Kč'}</span>
                 </div>
-                <p id="vlastni-napoveda" class="mt-2 text-[13px] text-text-secondary">{t.vlastniPopis(kc(min, locale), kc(max, locale))}</p>
+                <p id="vlastni-napoveda" class="mt-2 text-[13px] text-text-secondary">{t.vlastniPopis(kc(V.min, locale), kc(V.max, locale))}</p>
                 <p id="vlastni-chyba" class="mt-2 text-[13px] text-error" role="alert" hidden data-chyba>{chybaCastka}</p>
               </div>
+              )}
             </fieldset>
             <div class="mt-8">
               <Button type="submit" variant="primary" cta="poukaz-pokracovat">{t.pokracovat}</Button>

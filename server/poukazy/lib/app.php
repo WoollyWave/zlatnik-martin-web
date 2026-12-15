@@ -188,14 +188,17 @@ function platnost_do(\DateTimeImmutable $od): \DateTimeImmutable
     return $od->setTime(0, 0)->modify('+' . (int) nastaveni()['platnost_mesicu'] . ' months');
 }
 
-/** Hodnota poukazu: pevná z nabídky, nebo vlastní v mezích po krocích. Cenu počítá jen server. */
+/** Hodnota poukazu: pevná z nabídky, nebo vlastní v mezích po krocích (vlastni = null: jen pevné). Cenu počítá jen server. */
 function hodnota_ok(int $kc): bool
 {
     $n = nastaveni();
     if (in_array($kc, $n['hodnoty'], true)) {
         return true;
     }
-    $v = $n['vlastni'];
+    $v = $n['vlastni'] ?? null;
+    if (!is_array($v)) {
+        return false;
+    }
     return $kc >= $v['min'] && $kc <= $v['max'] && $kc % $v['krok'] === 0;
 }
 

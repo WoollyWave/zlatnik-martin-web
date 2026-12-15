@@ -9,7 +9,8 @@ import type { Locale } from '../i18n';
 export const POUKAZY = nastaveni as {
   hodnoty: number[];
   vychozi: number;
-  vlastni: { min: number; max: number; krok: number };
+  /** null = vlastní částku online nenabízím, jiná hodnota jen po domluvě */
+  vlastni: { min: number; max: number; krok: number } | null;
   kusy_max: number;
   celkem_max: number;
   platnost_mesicu: number;
@@ -32,20 +33,34 @@ export function kc(n: number, locale: Locale): string {
 }
 
 const M = POUKAZY.platnost_mesicu;
-const OD = POUKAZY.vlastni.min;
+const OD = POUKAZY.vlastni?.min ?? Math.min(...POUKAZY.hodnoty);
+const DO = POUKAZY.vlastni?.max ?? Math.max(...POUKAZY.hodnoty);
+
+/** Platnost slovy: celé roky jako roky („dva roky“, „two years“), jinak měsíce. */
+function platnost(locale: Locale): string {
+  const cs = ['', 'rok', 'dva roky', 'tři roky', 'čtyři roky'];
+  const en = ['', 'one year', 'two years', 'three years', 'four years'];
+  const r = M / 12;
+  if (Number.isInteger(r) && r >= 1 && r <= 4) return locale === 'en' ? en[r] : cs[r];
+  return locale === 'en' ? `${M} months` : `${M} měsíců`;
+}
+const P = { cs: platnost('cs'), en: platnost('en') };
+export const PLATNOST = P;
+const velke = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 export const TEXTY = {
   cs: {
     vyber: {
       titulek: 'Dárkový poukaz na šperk z dílny v Praze 5 | Martin Ševr',
-      popis: `Dárkový poukaz na šperk, zakázku nebo opravu ze zlatnické dílny v Praze 5. Od ${OD} Kč, platí ${M} měsíců. PDF e-mailem, nebo tištěný k vyzvednutí v dílně.`,
+      popis: `Dárkový poukaz na šperk na míru ze zlatnické dílny v Praze 5. Od ${kc(OD, 'cs')}, platí ${P.cs}. PDF e-mailem, nebo tištěný k vyzvednutí v dílně.`,
       stitek: 'Dárkový poukaz',
       nadpisPre: 'Darujte šperk',
       nadpisEm: 'z mé dílny',
-      perex: `Poukaz od ${kc(OD, 'cs')} platí ${M} měsíců. Obdarovaný si vybere hotový šperk, zakázku podle své představy nebo opravu.`,
+      perex: `Poukaz od ${kc(OD, 'cs')} platí ${P.cs}. Obdarovaný si sám vymyslí šperk na míru a já ho vyrobím.`,
       hodnota: 'Hodnota poukazu',
       vlastni: 'Vlastní částka',
       vlastniPopis: (od: string, do_: string) => `${od} až ${do_}, po stokorunách`,
+      jinaHodnota: 'Jinou hodnotu připravím po domluvě, zavolejte mi na',
       castkaChyba: (od: string, do_: string) => `Částka musí být mezi ${od} a ${do_}, po stokorunách.`,
       pokracovat: 'Pokračovat k věnování',
       nahled: 'Náhled poukazu. Věnování doplníte v dalším kroku.',
@@ -53,7 +68,7 @@ export const TEXTY = {
       jakNadpisPre: 'Tři kroky',
       jakNadpisEm: 'k dárku',
       kroky: [
-        ['Vyberete hodnotu', 'Pevnou částku, nebo vlastní. Přidáte věnování, které vytisknu na poukaz.'],
+        ['Vyberete hodnotu', `Od ${kc(OD, 'cs')} do ${kc(DO, 'cs')}. Přidáte věnování, které vytisknu na poukaz.`],
         ['Zaplatíte převodem', 'Platební údaje i QR kód pro bankovní aplikaci uvidíte hned po objednávce a přijdou vám e-mailem.'],
         ['Poukaz dostanete', 'Po připsání platby vám pošlu PDF k vytištění. Když chcete, připravím i tištěný poukaz k vyzvednutí v dílně.'],
       ],
@@ -61,8 +76,8 @@ export const TEXTY = {
       vedetNadpisPre: 'Pravidla',
       vedetNadpisEm: 'poukazu',
       pravidla: [
-        ['Platnost', `${M} měsíců od zaplacení. Datum je na poukazu.`],
-        ['Na co platí', 'Na hotový šperk ze skladu, zakázku na míru i opravu. Když stojí víc, rozdíl doplatíte.'],
+        ['Platnost', `${velke(P.cs)} od zaplacení. Datum je na poukazu.`],
+        ['Na co platí', 'Na šperk na míru, který si obdarovaný sám vymyslí. Poukaz se využívá v plné nebo vyšší hodnotě, rozdíl doplatíte.'],
         ['Více poukazů', 'Sčítají se. Stačí je ukázat při jedné návštěvě.'],
         ['Tištěný poukaz', 'Vyberte v objednávce vyzvednutí v dílně. Poukaz vytisknu a připravím, předem se domluvíme po telefonu.'],
         ['Odstoupení', 'Do 14 dnů od nákupu, pokud poukaz nebyl uplatněn.'],
@@ -162,14 +177,15 @@ export const TEXTY = {
   en: {
     vyber: {
       titulek: 'Gift voucher for jewellery from a Prague workshop | Martin Ševr',
-      popis: `A gift voucher for jewellery, a commission or a repair from a goldsmith workshop in Prague 5. From CZK ${OD}, valid for ${M} months. PDF by email, or printed for collection at the workshop.`,
+      popis: `A gift voucher for bespoke jewellery from a goldsmith workshop in Prague 5. From ${kc(OD, 'en')}, valid for ${P.en}. PDF by email, or printed for collection at the workshop.`,
       stitek: 'Gift voucher',
       nadpisPre: 'Give jewellery',
       nadpisEm: 'from my workshop',
-      perex: `A voucher from ${kc(OD, 'en')} is valid for ${M} months. The recipient chooses a piece in stock, a commission made to their idea, or a repair.`,
+      perex: `A voucher from ${kc(OD, 'en')} is valid for ${P.en}. The recipient designs their own bespoke piece and I make it.`,
       hodnota: 'Voucher amount',
       vlastni: 'Your own amount',
       vlastniPopis: (od: string, do_: string) => `${od} to ${do_}, in steps of 100`,
+      jinaHodnota: 'For a different amount, just call me on',
       castkaChyba: (od: string, do_: string) => `The amount must be between ${od} and ${do_}, in steps of CZK 100.`,
       pokracovat: 'Continue to your message',
       nahled: 'Voucher preview. You add your message in the next step.',
@@ -177,7 +193,7 @@ export const TEXTY = {
       jakNadpisPre: 'Three steps',
       jakNadpisEm: 'to the gift',
       kroky: [
-        ['Choose an amount', 'A fixed amount or your own. Add a message and I print it on the voucher.'],
+        ['Choose an amount', `From ${kc(OD, 'en')} to ${kc(DO, 'en')}. Add a message and I print it on the voucher.`],
         ['Pay by bank transfer', 'You see the payment details and a QR code for your banking app straight after ordering, and they come by email too.'],
         ['Receive the voucher', 'Once the payment arrives, I email you a PDF to print. If you like, I also prepare a printed voucher for collection at the workshop.'],
       ],
@@ -185,8 +201,8 @@ export const TEXTY = {
       vedetNadpisPre: 'Voucher',
       vedetNadpisEm: 'rules',
       pravidla: [
-        ['Validity', `${M} months from payment. The date is on the voucher.`],
-        ['What it covers', 'A piece in stock, a commission or a repair. If it costs more, you pay the difference.'],
+        ['Validity', `${velke(P.en)} from payment. The date is on the voucher.`],
+        ['What it covers', 'Bespoke jewellery the recipient designs themselves. The voucher is used for its full value or more; you pay any difference.'],
         ['Several vouchers', 'They add up. Just show them during one visit.'],
         ['Printed voucher', 'Choose collection at the workshop when ordering. I print it and have it ready, we agree on a time by phone.'],
         ['Withdrawal', 'Within 14 days of purchase, if the voucher has not been used.'],

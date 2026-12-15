@@ -1,5 +1,29 @@
 # Poukazy: co chybí ke spuštění online prodeje (13. 12. 2026)
 
+## Stav 15. 12. 2026
+
+Větev je připravená (hodnoty, platnost, rozsah, VOP, úvod vede na `/poukazy/`), viz changelog 15. 12. 2026.
+Martin 14. 12. 2026 (WhatsApp): **Moneta Money Bank, 229709528/0600**, IBAN **CZ63 0600 0000 0002 2970 9528**.
+Kontrolní součet čísla i IBAN sedí. Veřejně účet dohledat nejde (Martin není plátce DPH, takže není v registru
+zveřejněných účtů) a ověření jména příjemce pro platby v Kč české banky zatím povinně nenabízejí.
+
+**Moneta nemá automatické párování** (to umím jen s Fio). Platbu potvrzuje Martin ve správě tlačítkem
+„Platba připsána, vydat poukaz“, teprve pak odejde poukaz zákazníkovi.
+
+Zbývá ke spuštění:
+
+1. **Ověřit účet:** zaplatit 1 Kč QR kódem `~/Downloads/_Klienti/Martin Sevr/poukazy-overeni-uctu-1kc-qr.png`
+   (zpráva „Overeni uctu pro poukazy“) a nechat Martina potvrdit, že mu přišla.
+2. **Schránka** `poukazy@zlatnik-martin.cz` v Hostingeru (přihlašuje Daniel), pak zkušební objednávka na skutečnou
+   schránku a v hlavičkách SPF/DKIM/DMARC.
+3. **Server:** `~/domains/zlatnik-martin.cz/poukazy/` = `server/poukazy/` bez `data/` a bez lokálního `config.php`,
+   `composer install --no-dev`, `config.php` 0600 podle `config.example.php`: nové tajemství, jen produkční původy,
+   účet výše, `majitel` zlatnikmartin@email.cz, hash hesla do správy pro Martina, `zkusebni => true`.
+4. **Web:** build, `rsync -n` proti produkci, nahrát. Zkušební nákup na produkci, ve správě „Platba připsána“,
+   kontrola e-mailu s PDF. Pak `zkusebni => false`.
+5. Po nasazení `main` posunout na tuto větev (produkce = main) a `node scripts/oznam-nasazeni.mjs`.
+6. Martinovi heslo do správy a dvě věty, jak potvrdit platbu.
+
 ## Stav
 
 Online prodej je hotový ve větvi `obsah/poukazy-2026-11` (worktree `staticky-web-vanoce`), **nenasazený**.

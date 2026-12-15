@@ -76,9 +76,6 @@ const waHref = `${SITE.whatsapp}?text=${encodeURIComponent(v.whatsappText)}`;
             <p class="body-md text-text-secondary font-sans">{typo(d.thanks)}</p>
             <Button href={d.productHref} variant="text" cta="vanoce-prsten" class="self-start sm:self-auto">{d.productLink}</Button>
           </div>
-          <div class="mt-8" data-anim="up">
-            <Button href={locale === 'en' ? '/en/gift-vouchers/' : '/poukazy/'} variant="primary" cta="vanoce-poukaz">{locale === 'en' ? 'Give a gift voucher' : 'Darovat poukaz'}</Button>
-          </div>
         </div>
       </div>
     </div>
@@ -99,9 +96,12 @@ const waHref = `${SITE.whatsapp}?text=${encodeURIComponent(v.whatsappText)}`;
           <p class="mt-8 body-lg text-text-secondary max-w-xl font-sans" data-anim="up">{typo(v.lead)}</p>
           <p class="mt-4 body-md text-text-secondary max-w-xl font-sans" data-anim="up">{typo(v.terms)}</p>
           <p class="mt-4 body-md text-text-secondary max-w-xl font-sans" data-anim="up">{typo(v.order)}</p>
+          <p class="mt-4 body-md text-text-secondary max-w-xl font-sans" data-anim="up">
+            {typo(v.orderOther)} <a href={SITE.phoneHref} data-cta="vanoce-poukaz-telefon" class="whitespace-nowrap">{SITE.phoneDisplay}</a>.
+          </p>
           <div class="mt-8 flex flex-wrap gap-3" data-anim="up">
-            <Button href={waHref} variant="primary" cta="vanoce-poukaz-whatsapp" class="whitespace-nowrap">{v.ctaWhatsapp}</Button>
-            <Button href={SITE.phoneHref} variant="secondary" cta="vanoce-poukaz-telefon" class="whitespace-nowrap" ariaLabel={`${v.phoneSr} ${SITE.phoneDisplay}`}>{SITE.phoneDisplay}</Button>
+            <Button href={v.onlineHref} variant="primary" cta="vanoce-poukaz-online" class="whitespace-nowrap">{v.ctaOnline}</Button>
+            <Button href={waHref} variant="secondary" cta="vanoce-poukaz-whatsapp" class="whitespace-nowrap">{v.ctaWhatsapp}</Button>
           </div>
         </div>
 

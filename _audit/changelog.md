@@ -618,3 +618,25 @@ využít v plné nebo vyšší hodnotě do dvou let od zakoupení.
 - Opravy a kontakt: k odstavci o provozu věta s odkazem na poukaz (`vanoce-poukaz-odkaz`).
 - „Obdarovaný(á)“ z cedulky jako „Obdarovaný“, jinak Martinova slova.
 - Mizí spolu s vánočním provozem (`SEASON.endsAt`, 3. 1. 2027).
+
+---
+
+## 15. 12. 2026: online prodej poukazů připravený ke spuštění (nenasazeno)
+
+Daniel 14. 12. 2026: spustit převodem před Vánoci, karta až po schválení brány Comgate. Martin 14. 12. poslal účet.
+
+- Sloučený `main` (db5647d). Tlačítko „Darovat poukaz“ ve vánoční sekci pryč, místo něj vede sekce poukazu na úvodu
+  na online prodej (`/poukazy/`, EN `/en/gift-vouchers/`, `cta` `vanoce-poukaz-online`), WhatsApp jako druhé tlačítko,
+  telefon v textu pro jinou hodnotu a předání v dílně.
+- `nastaveni.json` podle cedulky: hodnoty 10 000 až 300 000 Kč, výchozí 10 000, vlastní částka online vypnutá
+  (`vlastni: null`, server přijme jen pevné hodnoty, na stránkách věta s telefonem), strop objednávky 600 000 Kč,
+  platnost 24 měsíců.
+- Texty CZ i EN (výběr, náhled, PDF, VOP): poukaz na šperk na míru, který si obdarovaný sám vymyslí; využití
+  v plné nebo vyšší hodnotě, zůstatek se nevyplácí; platnost slovy „dva roky“. VOP: „Nejsem plátce DPH“
+  (ARES 14. 12. 2026), účinnost 16. 12. 2026, `verze_vop` 2026-12.
+- Prodej v dílně ve správě: strop 1 000 000 Kč (dřív 100 000, nejvyšší hodnota je 300 000).
+
+**Ověřeno lokálně** (`php -S` nad `dist/`, pošta do souborů): výběr a objednávka 20 000 Kč, platební stránka s účtem
+229709528/0600 a IBAN, QR přečtený zpět (SPAYD s IBAN, částkou, VS, příjemcem), e-mail zákazníkovi i Martinovi,
+server odmítne 12 345 Kč i 3 × 300 000 Kč, PDF CZ i EN, VOP CZ i EN, úvod 1440 px a 375 px bez přetečení.
+`pnpm typecheck` 0/0/0, build 81 stránek.
