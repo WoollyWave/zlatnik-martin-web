@@ -1,7 +1,10 @@
 <?php
 /**
- * Odchozí pošta poukazů přes PHP mail() Hostingeru (jako send.php). Hlavičky i tělo
- * používají stejný oddělovač řádků jako mail() (viz komentář v public/send.php).
+ * Odchozí pošta poukazů. Přednostně SMTP schránky poukazy@ (smtp.hostinger.com): zpráva
+ * dostane podpis DKIM domény a projde DMARC. PHP mail() Hostingeru jde přes MailChannels
+ * s obálkou serveru a bez DKIM (Gmail 15. 12. 2026: dmarc=fail), proto je jen záloha,
+ * když SMTP není nastavené nebo selže. Pro mail() hlavičky i tělo používají jeho oddělovač
+ * řádků (viz komentář v public/send.php), pro SMTP vždy CRLF.
  * Každá zpráva daného druhu odejde k objednávce nejvýš jednou (tabulka posta).
  */
 declare(strict_types=1);
@@ -40,7 +43,6 @@ function hlavicka_utf8(string $text): string
  */
 function posli(string $komu, string $predmet, string $text, string $html, array $prilohy = [], array $vlozene = [], string $odpovedNa = ''): bool
 {
-    $nl = nl();
     $p = config()['posta'] ?? [];
     $od = (string) ($p['od'] ?? 'poukazy@zlatnik-martin.cz');
     $odJmeno = (string) ($p['od_jmeno'] ?? 'Martin Ševr, Zlatnická dílna');
@@ -49,6 +51,51 @@ function posli(string $komu, string $predmet, string $text, string $html, array 
         return false;
     }
 
+    $smtp = config()['smtp'] ?? null;
+    $smtpHeslo = (string) (config()['smtp_heslo'] ?? '');
+    if (is_array($smtp) && $smtpHeslo !== '') {
+        $crlf = "\r\n";
+        $zprava = implode($crlf, [
+            'Date: ' . ted()->format(DATE_RFC2822),
+            'Message-ID: <' . bin2hex(random_bytes(16)) . '@' . substr(strrchr($od, '@') ?: '@zlatnik-martin.cz', 1) . '>',
+            'From: ' . hlavicka_utf8($odJmeno) . " <$od>",
+            "To: $komu",
+            'Subject: ' . hlavicka_utf8($predmet),
+            "Reply-To: $odpoved",
+            'MIME-Version: 1.0',
+            'X-Mailer: zlatnik-martin.cz',
+        ]) . $crlf . mime_obsah($text, $html, $prilohy, $vlozene, $crlf);
+        if (smtp($smtp, $smtpHeslo, $od, $komu, $zprava)) {
+            return true;
+        }
+    }
+
+    $nl = nl();
+    $obsah = mime_obsah($text, $html, $prilohy, $vlozene, $nl);
+    // mail() bere hlavičky a tělo zvlášť: první Content-Type patří do hlaviček.
+    [$prvniHlavicka, $telo] = explode("{$nl}{$nl}", $obsah, 2);
+    $hlavicky = implode($nl, [
+        'From: ' . hlavicka_utf8($odJmeno) . " <$od>",
+        "Reply-To: $odpoved",
+        'MIME-Version: 1.0',
+        $prvniHlavicka,
+        'X-Mailer: zlatnik-martin.cz',
+    ]);
+    $obalka = (string) ($p['obalka'] ?? '');
+    $ok = $obalka !== ''
+        ? @mail($komu, hlavicka_utf8($predmet), $telo, $hlavicky, '-f' . $obalka)
+        : @mail($komu, hlavicka_utf8($predmet), $telo, $hlavicky);
+    return $ok;
+}
+
+/**
+ * Tělo zprávy MIME od řádku Content-Type: text, HTML, vložené obrázky a přílohy.
+ *
+ * @param list<array{nazev:string, typ:string, data:string}> $prilohy
+ * @param list<array{cid:string, typ:string, data:string}> $vlozene
+ */
+function mime_obsah(string $text, string $html, array $prilohy, array $vlozene, string $nl): string
+{
     $b = fn(string $s) => 'b' . bin2hex(random_bytes(12)) . $s;
     $alt = $b('alt');
     $tel = qp($text, $nl);
@@ -80,20 +127,53 @@ function posli(string $komu, string $predmet, string $text, string $html, array 
         }
         $obsah = "Content-Type: multipart/mixed; boundary=\"$mix\"{$nl}{$nl}$c--$mix--";
     }
+    return $obsah;
+}
 
-    // mail() bere hlavičky a tělo zvlášť: první Content-Type patří do hlaviček.
-    [$prvniHlavicka, $telo] = explode("{$nl}{$nl}", $obsah, 2);
-    $hlavicky = implode($nl, [
-        'From: ' . hlavicka_utf8($odJmeno) . " <$od>",
-        "Reply-To: $odpoved",
-        'MIME-Version: 1.0',
-        $prvniHlavicka,
-        'X-Mailer: zlatnik-martin.cz',
-    ]);
-    $obalka = (string) ($p['obalka'] ?? '');
-    $ok = $obalka !== ''
-        ? @mail($komu, hlavicka_utf8($predmet), $telo, $hlavicky, '-f' . $obalka)
-        : @mail($komu, hlavicka_utf8($predmet), $telo, $hlavicky);
+/**
+ * SMTP s přihlášením přes TLS (port 465). Bez $komu jen ověří přihlášení.
+ * Chybu zapíše do událostí bez hesla; volající pak spadne na mail().
+ *
+ * @param array{host:string, port?:int, uzivatel:string} $s
+ */
+function smtp(array $s, string $heslo, string $od = '', string $komu = '', string $zprava = ''): bool
+{
+    $spojeni = @stream_socket_client('ssl://' . $s['host'] . ':' . (int) ($s['port'] ?? 465), $kod, $text, 15);
+    if (!$spojeni) {
+        udalost(null, 'smtp-chyba', ['krok' => 'spojeni', 'chyba' => $text]);
+        return false;
+    }
+    stream_set_timeout($spojeni, 30);
+    $krok = static function (string $nazev, ?string $prikaz, array $ocekavam) use ($spojeni): bool {
+        if ($prikaz !== null) {
+            fwrite($spojeni, $prikaz . "\r\n");
+        }
+        $odpoved = '';
+        while (($radek = fgets($spojeni, 2048)) !== false) {
+            $odpoved .= $radek;
+            if (strlen($radek) < 4 || $radek[3] === ' ') {
+                break;
+            }
+        }
+        if (!in_array((int) substr($odpoved, 0, 3), $ocekavam, true)) {
+            udalost(null, 'smtp-chyba', ['krok' => $nazev, 'chyba' => trim(substr($odpoved, 0, 300))]);
+            return false;
+        }
+        return true;
+    };
+    $ok = $krok('uvitani', null, [220])
+        && $krok('ehlo', 'EHLO ' . (parse_url((string) (config()['web'] ?? ''), PHP_URL_HOST) ?: 'localhost'), [250])
+        && $krok('auth', 'AUTH LOGIN', [334])
+        && $krok('uzivatel', base64_encode($s['uzivatel']), [334])
+        && $krok('heslo', base64_encode($heslo), [235]);
+    if ($ok && $komu !== '') {
+        $ok = $krok('mail-from', "MAIL FROM:<$od>", [250])
+            && $krok('rcpt-to', "RCPT TO:<$komu>", [250, 251])
+            && $krok('data', 'DATA', [354])
+            && $krok('odeslani', preg_replace('/^\./m', '..', $zprava) . "\r\n.", [250]);
+    }
+    @fwrite($spojeni, "QUIT\r\n");
+    fclose($spojeni);
     return $ok;
 }
 

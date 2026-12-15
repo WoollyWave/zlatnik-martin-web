@@ -11,10 +11,13 @@ return [
         'od' => 'poukazy@zlatnik-martin.cz',
         'od_jmeno' => 'Martin Ševr, Zlatnická dílna',
         'odpoved' => 'zlatnikmartin@email.cz',
-        'obalka' => '',              // ENVELOPE_FROM, viz send.php; prázdné = výchozí Hostingeru
+        'obalka' => '',              // jen pro zálohu přes mail(); Hostinger ji stejně přepíše (15. 12. 2026)
         'majitel' => 'zlatnikmartin@email.cz',
     ],
-    // Heslo do správy: php -r 'echo password_hash("…", PASSWORD_DEFAULT), "\n";'
+    // Odesílání přes SMTP schránky poukazy@ (podpis DKIM domény, projde DMARC). Bez hesla jde pošta přes mail().
+    'smtp' => ['host' => 'smtp.hostinger.com', 'port' => 465, 'uzivatel' => 'poukazy@zlatnik-martin.cz'],
+    // Hesla zadává člověk na serveru: php nastroje/heslo.php smtp | php nastroje/heslo.php sprava
+    'smtp_heslo' => '',
     'sprava_heslo' => '',
     'verze_vop' => '2026-12',
     // true = poukazy s vodoznakem VZOR (zkušební provoz)
