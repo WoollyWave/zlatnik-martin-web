@@ -1,5 +1,7 @@
 <?php
-// Hesla do config.php bez zobrazení: php nastroje/heslo.php sprava|smtp   (přes SSH s `ssh -t`)
+// Hesla do config.php bez zobrazení: php nastroje/heslo.php sprava|smtp
+// Hostinger má v PHP zakázané system(), skrytí psaní proto zajistí shell:
+//   ssh -t … 'cd ~/domains/zlatnik-martin.cz/poukazy && stty -echo; php nastroje/heslo.php smtp; stty echo'
 //   sprava = heslo Martina do /api/poukazy/sprava.php, ukládá se jen hash
 //   smtp   = heslo schránky poukazy@zlatnik-martin.cz pro odesílání s podpisem DKIM; po uložení ověří přihlášení
 declare(strict_types=1);
@@ -18,9 +20,14 @@ if (!is_file($config) || !is_writable($config)) {
 function skryte(string $vyzva): string
 {
     fwrite(STDOUT, $vyzva);
-    system('stty -echo 2>/dev/null');
+    $stty = function_exists('system');
+    if ($stty) {
+        system('stty -echo 2>/dev/null');
+    }
     $radek = fgets(STDIN);
-    system('stty echo 2>/dev/null');
+    if ($stty) {
+        system('stty echo 2>/dev/null');
+    }
     fwrite(STDOUT, "\n");
     return rtrim((string) $radek, "\r\n");
 }
