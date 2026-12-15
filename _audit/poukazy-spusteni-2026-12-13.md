@@ -14,8 +14,10 @@ Zbývá ke spuštění:
 
 1. **Ověřit účet:** zaplatit 1 Kč QR kódem `~/Downloads/_Klienti/Martin Sevr/poukazy-overeni-uctu-1kc-qr.png`
    (zpráva „Overeni uctu pro poukazy“) a nechat Martina potvrdit, že mu přišla.
-2. **Schránka** `poukazy@zlatnik-martin.cz` v Hostingeru (přihlašuje Daniel), pak zkušební objednávka na skutečnou
-   schránku a v hlavičkách SPF/DKIM/DMARC.
+2. ~~Schránka~~ `poukazy@zlatnik-martin.cz` založená 15. 12. 2026 (Free Business Email, heslo má Daniel).
+   DNS: DKIM CNAME `hostingermail-a/b/c._domainkey` na Hostinger, SPF `include:_spf.mail.hostinger.com ~all`,
+   DMARC `p=none`. Zbývá po nasazení zkušební objednávka na skutečnou schránku a v hlavičkách ověřit, že PHP `mail()`
+   z hostingu projde SPF a DKIM.
 3. **Server:** `~/domains/zlatnik-martin.cz/poukazy/` = `server/poukazy/` bez `data/` a bez lokálního `config.php`,
    `composer install --no-dev`, `config.php` 0600 podle `config.example.php`: nové tajemství, jen produkční původy,
    účet výše, `majitel` zlatnikmartin@email.cz, hash hesla do správy pro Martina, `zkusebni => true`.
