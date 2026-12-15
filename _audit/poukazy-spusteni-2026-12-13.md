@@ -90,3 +90,20 @@ Poplatky jsem neověřoval, zjistit u Comgate při poptávce (u poukazu za 300 0
 - sloučit `main` (db5647d, sekce poukazu na úvodu) do větve poukazů; tlačítko sekce přesměrovat na `/poukazy/`,
 - nasazení serverové části podle plánu, `zkusebni => true` do prvního ostrého nákupu,
 - karta: napojení Comgate v PHP (nepostavené; vzor toku ze Spotartu, ten je ale ve Workeru).
+
+## Návod pro Martina po spuštění (15. 12. 2026, WhatsApp bez diakritiky, heslo doplní Daniel)
+
+> Ahoj Martine, prodej poukazu na webu uz bezi. Jak s tim pracovat:
+>
+> 1. Kdyz si nekdo objedna poukaz, prijde ti e-mail „Nova objednavka poukazu“ s castkou a variabilnim symbolem.
+> 2. Zakaznik plati prevodem na tvuj ucet v Monete. Kdyz platbu v bance uvidis (sedi castka a VS), otevri spravu poukazu:
+>    https://www.zlatnik-martin.cz/api/poukazy/sprava.php
+>    Heslo: …
+> 3. Klikni na cislo objednavky a pak na „Platba pripsana, vydat poukaz“. Zakaznikovi sam odejde poukaz v PDF.
+> 4. Kdyz prijde nekdo s poukazem, napis jeho cislo do pole nahore a dej „Overit poukaz“. Uvidis hodnotu a platnost.
+>    Po zakazce klikni na „Uplatnit poukaz“, aby nesel pouzit znovu.
+> 5. Kdyz nekdo do 7 dnu nezaplati, objednavku muzes zrusit tlacitkem „Zrusit objednavku“.
+> 6. Poukaz prodany primo v dilne vystavis pres „Prodej v dilne: vystavit poukaz“ a vytisknes.
+>
+> Objednavky 1001 a 1002 jsou moje zkusebni, poukazy z nich jsou zrusene.
+> A jeste: v noci jsem ti poslal 1 Kc na overeni uctu. Napis mi prosim, jestli ti dorazila.
