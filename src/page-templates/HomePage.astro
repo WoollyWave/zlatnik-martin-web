@@ -14,6 +14,7 @@ import { products, minInStockPrice } from '../data/products';
 import { czTypo } from '../lib/text';
 import { homeGraph } from '../lib/seo';
 import type { Locale } from '../i18n';
+import { SEASON, seasonActive } from '../data/site';
 import Reviews from '../components/Reviews.astro';
 import { featuredReviews } from '../data/reviews';
 
@@ -319,7 +320,9 @@ const processSteps = isEn
 
           <span class="hero-status mt-8 inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-text-secondary font-sans font-medium">
             <span class="w-1.5 h-1.5 rounded-full bg-success pulse-dot"></span>
-            {t.heroStatus}
+            {seasonActive()
+              ? <span data-season-until={SEASON.endsAt} data-season-after={t.heroStatus}>{SEASON[locale].heroStatus}</span>
+              : t.heroStatus}
           </span>
 
           <!-- Meta row — skryté na mobile (clean hero, info dostupné v JSON-LD + /o-dilne + footer) -->
@@ -385,6 +388,7 @@ const processSteps = isEn
 
   <!-- ====== VÁNOČNÍ PROVOZ — do 2. 1. 2027, pak samo zmizí (SEASON v site.ts) ====== -->
   <SeasonNotice locale={locale} variant="band" />
+  <SeasonNotice locale={locale} variant="vouchers" />
 
   <!-- ====== SELECTED WORKS — Vertical list ====== -->
   <section class="bg-bg-primary border-b border-border section-lg">

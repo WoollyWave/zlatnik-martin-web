@@ -2,9 +2,10 @@
 /**
  * Vánoční provoz 2026 (texty a konec v SEASON, src/data/site.ts).
  * band = sekce pod hero úvodu (fotka + seznam, stejná anatomie jako Služby a ceny), full = štítek + odstavec (opravy, kontakt),
- * closure = jen dny výdeje a dovolené (patička). Bez rámečku: na webu žádné box-callouty.
+ * closure = jen dny výdeje a dovolené (patička), vouchers = dárkový poukaz pod pruhem na úvodu (hodnoty jako ceník).
+ * Bez rámečku: na webu žádné box-callouty.
  */
-import { SEASON, seasonActive } from '../data/site';
+import { SEASON, SITE, seasonActive } from '../data/site';
 import { czTypo } from '../lib/text';
 import type { Locale } from '../i18n';
 import PhotoFrame from './PhotoFrame.astro';
@@ -12,7 +13,7 @@ import Button from './Button.astro';
 
 interface Props {
   locale?: Locale;
-  variant?: 'band' | 'full' | 'closure';
+  variant?: 'band' | 'full' | 'closure' | 'vouchers';
   class?: string;
 }
 const { locale = 'cs', variant = 'full', class: className = '' } = Astro.props;
@@ -26,6 +27,8 @@ const typo = (text: string) =>
 const d = SEASON[locale];
 const IMG = '/images/homepage--vanoce--stromek';
 const show = seasonActive();
+const v = d.vouchers;
+const waHref = `${SITE.whatsapp}?text=${encodeURIComponent(v.whatsappText)}`;
 ---
 {show && variant === 'band' && (
   <section
@@ -81,11 +84,54 @@ const show = seasonActive();
     </div>
   </section>
 )}
+{show && variant === 'vouchers' && (
+  <section
+    id={v.anchor}
+    class={`season-notice bg-bg-primary border-b border-border section-lg scroll-mt-24 ${className}`}
+    data-season-until={SEASON.endsAt}
+    aria-labelledby="poukaz-nadpis"
+  >
+    <div class="max-w-[1400px] mx-auto px-6 sm:px-8 lg:px-14">
+      <div class="grid lg:grid-cols-2 gap-12 lg:gap-20">
+        <div>
+          <span class="label-dot" data-anim="fade">{typo(v.label)}</span>
+          <h2 id="poukaz-nadpis" class="mt-5" data-anim="up">{v.headingPre} <em>{v.headingEm}</em></h2>
+          <p class="mt-8 body-lg text-text-secondary max-w-xl font-sans" data-anim="up">{typo(v.lead)}</p>
+          <p class="mt-4 body-md text-text-secondary max-w-xl font-sans" data-anim="up">{typo(v.terms)}</p>
+          <p class="mt-4 body-md text-text-secondary max-w-xl font-sans" data-anim="up">{typo(v.order)}</p>
+          <div class="mt-8 flex flex-wrap gap-3" data-anim="up">
+            <Button href={waHref} variant="primary" cta="vanoce-poukaz-whatsapp" class="whitespace-nowrap">{v.ctaWhatsapp}</Button>
+            <Button href={SITE.phoneHref} variant="secondary" cta="vanoce-poukaz-telefon" class="whitespace-nowrap" ariaLabel={`${v.phoneSr} ${SITE.phoneDisplay}`}>{SITE.phoneDisplay}</Button>
+          </div>
+        </div>
+
+        <div class="lg:pt-3">
+          <p class="text-[11px] uppercase tracking-[0.2em] font-medium text-text-muted font-sans" id="poukaz-hodnoty" data-anim="fade">{v.valuesLabel}</p>
+          <ul class="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-x-6 sm:gap-x-10" role="list" aria-labelledby="poukaz-hodnoty">
+            {v.values.map((value) => (
+              <li class="border-t border-border py-5 md:py-6" data-anim="up">
+                <span class="whitespace-nowrap font-serif text-[clamp(1.25rem,1.05rem+0.8vw,1.75rem)] leading-tight text-text-primary">{typo(value)}</span>
+              </li>
+            ))}
+            <li class="border-t border-border py-5 md:py-6" data-anim="up">
+              <span class="block font-serif text-[clamp(1.25rem,1.05rem+0.8vw,1.75rem)] leading-tight text-text-primary">{typo(v.otherValue)}</span>
+              <span class="block mt-1 body-md text-text-secondary font-sans">{typo(v.otherNote)}</span>
+            </li>
+          </ul>
+          <div class="border-t border-border"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+)}
 {show && variant === 'full' && (
   <div class={`season-notice ${className}`} data-season-until={SEASON.endsAt}>
     <p class="label-dot">{typo(d.label)}</p>
     <p class="mt-3 body-md text-text-secondary max-w-xl">
-      {typo(`${d.repairs} ${d.resizing} ${d.closure} ${d.thanks}`)}
+      {typo(`${d.intake} ${d.repairs} ${d.resizing} ${d.closure} ${d.thanks}`)}
+    </p>
+    <p class="mt-3 body-md text-text-secondary max-w-xl">
+      {typo(v.short)} <a href={v.shortHref} data-cta="vanoce-poukaz-odkaz">{v.shortLink}</a>.
     </p>
   </div>
 )}
@@ -97,6 +143,9 @@ const show = seasonActive();
   // Pojistka pro build starší než konec provozu: po termínu oznámení schovat.
   document.querySelectorAll<HTMLElement>('[data-season-until]').forEach((el) => {
     const until = Date.parse(el.dataset.seasonUntil ?? '');
-    if (!Number.isNaN(until) && Date.now() >= until) el.remove();
+    if (Number.isNaN(until) || Date.now() < until) return;
+    // Štítek v heru po termínu vrací původní text, ostatní oznámení mizí.
+    if (el.dataset.seasonAfter) el.textContent = el.dataset.seasonAfter;
+    else el.remove();
   });
 </script>
