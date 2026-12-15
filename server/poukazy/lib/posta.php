@@ -337,19 +337,40 @@ function mail_poukaz(array $o, array $poukazy): bool
     }
     $platnost = datum(new \DateTimeImmutable($poukazy[0]['platnost_do']), $o['jazyk']);
     $radky[] = [$en ? 'Valid until' : 'Platí do', $platnost];
-    $vyzvednuti = $o['doruceni'] === 'vyzvednuti'
-        ? e_odstavec(e($en
-            ? 'The printed voucher will be ready for collection at the workshop. Please call +420 774 598 181 first so that I am there.'
-            : 'Tištěný poukaz bude připravený k vyzvednutí v dílně. Zavolejte prosím předem na +420 774 598 181, ať jsem na místě.'))
+    // Věnování stejnými slovy jako na poukazu (pdf.php): „Pro Jana od Petra“, vzkaz pod tabulkou kurzívou.
+    $venovani = implode(' ', array_filter([
+        trim((string) $o['pro']) !== '' ? ($en ? 'For ' : 'Pro ') . trim((string) $o['pro']) : '',
+        trim((string) $o['od']) !== '' ? ($en ? 'from ' : 'od ') . trim((string) $o['od']) : '',
+    ]));
+    if ($venovani !== '') {
+        $radky[] = [$en ? 'Dedication' : 'Věnování', mb_strtoupper(mb_substr($venovani, 0, 1)) . mb_substr($venovani, 1)];
+    }
+    $vzkaz = trim((string) $o['vzkaz']);
+    $vzkazHtml = $vzkaz !== ''
+        ? '<p style="margin:-8px 0 20px;font:italic 17px/1.5 Georgia,serif;color:#1E1B18">' . nl2br(e($vzkaz), false) . '</p>'
         : '';
-    $obsah = e_odstavec(e($en
+    $uvod = $en
         ? 'Thank you, your payment has arrived. The voucher is attached as a PDF, ready to print or to send on.'
-        : 'Děkuji, platba dorazila. Poukaz máte v příloze jako PDF, můžete ho vytisknout nebo poslat dál.'))
-        . e_tabulka($radky) . $vyzvednuti . $odkazy
-        . e_odstavec(e($en
-            ? 'To redeem it, the recipient calls me and we arrange a visit to the workshop. I deduct the value of the voucher from the price.'
-            : 'Obdarovaný mi zavolá a domluvíme návštěvu dílny. Hodnotu poukazu odečtu z ceny.'));
-    $text = "$nadpis\n\n" . implode("\n", array_map(static fn($r) => "{$r[0]}: {$r[1]}", $radky)) . "\n\n" . $textOdkazy . "\nMartin Ševr\n+420 774 598 181";
+        : 'Děkuji, platba dorazila. Poukaz máte v příloze jako PDF, můžete ho vytisknout nebo poslat dál.';
+    $vyzvednutiText = $o['doruceni'] === 'vyzvednuti'
+        ? ($en
+            ? 'The printed voucher will be ready for collection at the workshop. Please call +420 774 598 181 first so that I am there.'
+            : 'Tištěný poukaz bude připravený k vyzvednutí v dílně. Zavolejte prosím předem na +420 774 598 181, ať jsem na místě.')
+        : '';
+    $uplatneni = $en
+        ? 'To redeem it, the recipient calls me and we arrange a visit to the workshop. I deduct the value of the voucher from the price.'
+        : 'Obdarovaný mi zavolá a domluvíme návštěvu dílny. Hodnotu poukazu odečtu z ceny.';
+    $obsah = e_odstavec(e($uvod))
+        . e_tabulka($radky) . $vzkazHtml
+        . ($vyzvednutiText !== '' ? e_odstavec(e($vyzvednutiText)) : '')
+        . $odkazy
+        . e_odstavec(e($uplatneni));
+    $text = "$nadpis\n\n$uvod\n\n"
+        . implode("\n", array_map(static fn($r) => "{$r[0]}: {$r[1]}", $radky)) . "\n"
+        . ($vzkaz !== '' ? "\n" . ($en ? "“{$vzkaz}”" : "„{$vzkaz}“") . "\n" : '')
+        . ($vyzvednutiText !== '' ? "\n$vyzvednutiText\n" : '')
+        . "\n" . ($en ? 'Download:' : 'Ke stažení:') . "\n" . $textOdkazy . "\n"
+        . "$uplatneni\n\nMartin Ševr\n+420 774 598 181";
     return posli($o['email'], $predmet, $text, e_html($nadpis, $obsah, $o['jazyk']), $prilohy);
 }
 
